@@ -165,6 +165,56 @@ private fun ProductLanguageSetting() {
     }
 }
 
+/** Text size and keeping the screen on: mostly for a tablet on the fridge or the wall. */
+@OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun DisplaySettings() {
+    val context = LocalContext.current
+    val settings = remember { AppSettings.get(context) }
+    val scale by settings.textScale.collectAsState()
+    val screenOn by settings.keepScreenOn.collectAsState()
+    Column(Modifier.fillMaxWidth().padding(top = 16.dp)) {
+        Text("Text size", style = MaterialTheme.typography.titleSmall)
+        Text(
+            "Bigger text in Larder Lists only, on top of this device's own font size. Handy on a tablet " +
+                "you read from across the room.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        androidx.compose.foundation.layout.FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(top = 4.dp),
+        ) {
+            for ((value, label) in AppSettings.TEXT_SCALES) {
+                FilterChip(
+                    selected = scale == value,
+                    onClick = { settings.setTextScale(value) },
+                    label = { Text(label) },
+                )
+            }
+        }
+        Text("Keep screen on", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 16.dp))
+        Text(
+            "Stops the screen going dark while Larder Lists is open. \"While charging\" suits a tablet " +
+                "that's plugged in on the wall.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        androidx.compose.foundation.layout.FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(top = 4.dp),
+        ) {
+            for (mode in AppSettings.ScreenOn.entries) {
+                FilterChip(
+                    selected = screenOn == mode,
+                    onClick = { settings.setKeepScreenOn(mode) },
+                    label = { Text(mode.label) },
+                )
+            }
+        }
+    }
+}
+
 /** The privacy policy: your server's copy when signed in (with its contact), else the one on GitHub. */
 @Composable
 private fun PrivacyLink(engine: SyncEngine) {
@@ -228,6 +278,7 @@ fun AccountScreen(
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
+                .readableWidth()
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -239,6 +290,7 @@ fun AccountScreen(
                 HouseholdsSection(engine, data, current.userId, onOpenHousehold)
             }
             ProductLanguageSetting()
+            DisplaySettings()
             OutlinedButton(onClick = onOpenRemembered, modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {
                 Text("Remembered products…")
             }

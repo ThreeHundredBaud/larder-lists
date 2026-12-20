@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -382,6 +383,7 @@ fun ScanScreen(store: LarderStore, data: LarderData, list: ShoppingList, onBack:
             Modifier
                 .fillMaxSize()
                 .padding(padding)
+                .readableWidth()
                 .focusRequester(focus)
                 .onPreviewKeyEvent { onKey(it) }
                 .focusable(),
@@ -389,7 +391,7 @@ fun ScanScreen(store: LarderStore, data: LarderData, list: ShoppingList, onBack:
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .height(if (cameraOn) 240.dp else 96.dp)
+                    .then(if (cameraOn) Modifier.height(240.dp) else Modifier.heightIn(min = 96.dp))
                     .background(Color.Black),
                 contentAlignment = Alignment.Center,
             ) {

@@ -122,7 +122,7 @@ fun DealsScreen(
         },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding)) {
+        Column(Modifier.fillMaxSize().padding(padding).readableWidth()) {
             OutlinedTextField(
                 value = query,
                 onValueChange = onQueryChange,

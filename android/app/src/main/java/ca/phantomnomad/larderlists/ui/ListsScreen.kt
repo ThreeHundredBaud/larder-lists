@@ -63,6 +63,8 @@ fun ListsScreen(
     onNoticeShown: () -> Unit = {},
     hasDeals: Boolean = false,
     onDeals: () -> Unit = {},
+    /** The list open beside this one on a tablet, shown highlighted. */
+    selectedListId: String? = null,
 ) {
     val context = LocalContext.current
     var showNewList by remember { mutableStateOf(false) }
@@ -122,7 +124,7 @@ fun ListsScreen(
             }
         } else {
             LazyColumn(
-                Modifier.fillMaxSize().padding(padding),
+                Modifier.fillMaxSize().padding(padding).readableWidth(),
                 contentPadding = PaddingValues(top = 12.dp, bottom = 88.dp),
             ) {
                 val (inventories, lists) = data.lists.sortedBy { it.createdAt }.partition { it.isInventory }
@@ -130,7 +132,7 @@ fun ListsScreen(
                     item(key = "header-lists") { HomeHeader("Lists") }
                 }
                 items(lists, key = { it.id }) { list ->
-                    ListCard(list, data, onClick = { onOpen(list.id) })
+                    ListCard(list, data, selected = list.id == selectedListId, onClick = { onOpen(list.id) })
                 }
                 if (inventories.isNotEmpty()) {
                     item(key = "header-inventory") {
@@ -142,7 +144,7 @@ fun ListsScreen(
                     }
                 }
                 items(inventories, key = { it.id }) { list ->
-                    ListCard(list, data, onClick = { onOpen(list.id) })
+                    ListCard(list, data, selected = list.id == selectedListId, onClick = { onOpen(list.id) })
                 }
             }
         }
@@ -178,7 +180,7 @@ private fun HomeHeader(title: String, action: (@Composable () -> Unit)? = null) 
 
 /** One list on the home screen: type emoji, name, what's left, and a progress bar. */
 @Composable
-private fun ListCard(list: ShoppingList, data: LarderData, onClick: () -> Unit) {
+private fun ListCard(list: ShoppingList, data: LarderData, selected: Boolean, onClick: () -> Unit) {
     val topLevel = data.items.filter { it.listId == list.id && it.parentId == null }
     val bought = topLevel.count { it.done }
     val left = topLevel.size - bought
@@ -192,7 +194,10 @@ private fun ListCard(list: ShoppingList, data: LarderData, onClick: () -> Unit) 
     val summary = listOfNotNull(list.type.label(), progress, household?.let { "🏡 $it" }).joinToString(" · ")
     Row(
         Modifier
-            .cardPiece(CardPiece.SINGLE, MaterialTheme.colorScheme.surfaceContainerLowest)
+            .cardPiece(
+                CardPiece.SINGLE,
+                if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLowest,
+            )
             .fillMaxWidth()
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 12.dp),
@@ -210,6 +215,28 @@ private fun ListCard(list: ShoppingList, data: LarderData, onClick: () -> Unit) 
             if (topLevel.isNotEmpty() && !list.isInventory) {
                 Spacer(Modifier.height(6.dp))
                 ProgressBar(bought.toFloat() / topLevel.size)
+            }
+        }
+    }
+}
+
+/** The right-hand side of the tablet layout when no list is open. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun NoListOpenPane() {
+    Scaffold(
+        topBar = { TopAppBar(title = {}, colors = larderBarColors()) },
+    ) { padding ->
+        Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                EmojiBadge("🛒", size = 72.dp)
+                Spacer(Modifier.height(16.dp))
+                Text("Pick a list", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    "It opens here, next to your lists.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }

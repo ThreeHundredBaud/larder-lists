@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -77,7 +78,7 @@ fun AislesScreen(store: LarderStore, data: LarderData, list: ShoppingList, onBac
             )
         },
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding)) {
+        Column(Modifier.fillMaxSize().padding(padding).readableWidth()) {
             Text(
                 if (household != null) "These are ${household.name}'s aisles, shared by everyone in it and all its lists. Put them in the order you walk the store."
                 else "Your aisles, for lists that only you use. Put them in the order you walk the store.",
@@ -114,7 +115,7 @@ fun AislesScreen(store: LarderStore, data: LarderData, list: ShoppingList, onBac
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 12.dp, vertical = 8.dp)
-                    .height(52.dp),
+                    .heightIn(min = 52.dp),
             ) {
                 Icon(painterResource(R.drawable.ic_add), contentDescription = null)
                 Spacer(Modifier.width(8.dp))

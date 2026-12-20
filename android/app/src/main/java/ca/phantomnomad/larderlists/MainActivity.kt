@@ -1,12 +1,37 @@
 package ca.phantomnomad.larderlists
 
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.os.BatteryManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import ca.phantomnomad.larderlists.data.AppSettings
+import ca.phantomnomad.larderlists.ui.NoListOpenPane
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -26,6 +51,7 @@ import ca.phantomnomad.larderlists.ui.DealsScreen
 import ca.phantomnomad.larderlists.ui.FlyerScreen
 import ca.phantomnomad.larderlists.ui.RememberedScreen
 import ca.phantomnomad.larderlists.data.DealsStore
+import ca.phantomnomad.larderlists.data.ShoppingList
 import ca.phantomnomad.larderlists.ui.theme.LarderListsTheme
 
 class MainActivity : ComponentActivity() {
@@ -40,8 +66,18 @@ class MainActivity : ComponentActivity() {
         // The title bars are always green, so status bar icons are always light.
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
         setContent {
-            LarderListsTheme {
-                LarderApp(store, engine, dealsStore)
+            val settings = remember { AppSettings.get(this) }
+            val textScale by settings.textScale.collectAsState()
+            val screenOn by settings.keepScreenOn.collectAsState()
+            val charging = isCharging(watch = screenOn == AppSettings.ScreenOn.WHILE_CHARGING)
+            KeepScreenOn(
+                screenOn == AppSettings.ScreenOn.ALWAYS ||
+                    (screenOn == AppSettings.ScreenOn.WHILE_CHARGING && charging)
+            )
+            WithTextScale(textScale) {
+                LarderListsTheme {
+                    LarderApp(store, engine, dealsStore)
+                }
             }
         }
     }
@@ -58,6 +94,60 @@ class MainActivity : ComponentActivity() {
         store.flush()
     }
 }
+
+/**
+ * Makes all the app's text [scale] times the phone's own font size. At 1 nothing is changed, so
+ * Android's own (non-linear) scaling of very large fonts is kept.
+ */
+@Composable
+private fun WithTextScale(scale: Float, content: @Composable () -> Unit) {
+    if (scale == 1f) {
+        content()
+        return
+    }
+    val density = LocalDensity.current
+    CompositionLocalProvider(
+        LocalDensity provides Density(density.density, density.fontScale * scale),
+        content = content,
+    )
+}
+
+/** Keeps the screen from sleeping while [on] and the app is showing. */
+@Composable
+private fun KeepScreenOn(on: Boolean) {
+    val view = LocalView.current
+    DisposableEffect(view, on) {
+        view.keepScreenOn = on
+        onDispose { view.keepScreenOn = false }
+    }
+}
+
+/** Whether the device is plugged in, followed only while [watch] is true. */
+@Composable
+private fun isCharging(watch: Boolean): Boolean {
+    val context = LocalContext.current
+    var charging by remember { mutableStateOf(false) }
+    DisposableEffect(context, watch) {
+        if (!watch) return@DisposableEffect onDispose {}
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(c: Context, intent: Intent) {
+                charging = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
+            }
+        }
+        // Battery changes are a sticky broadcast: registering delivers the current state at once.
+        ContextCompat.registerReceiver(
+            context, receiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
+        onDispose { context.unregisterReceiver(receiver) }
+    }
+    return charging
+}
+
+/** Screens this wide (a tablet in landscape) show the lists and the open list side by side. */
+private const val TwoPaneMinWidthDp = 840
+
+/** Width of the lists pane in the side-by-side layout. */
+private val ListsPaneWidth = 360.dp
 
 @Composable
 fun LarderApp(store: LarderStore, engine: SyncEngine, dealsStore: DealsStore) {
@@ -79,6 +169,39 @@ fun LarderApp(store: LarderStore, engine: SyncEngine, dealsStore: DealsStore) {
     val canImport by engine.recipeImport.collectAsState()
     val notice by engine.notice.collectAsState()
     val openList = openListId?.let { id -> data.lists.find { it.id == id } }
+    val wide = LocalConfiguration.current.screenWidthDp >= TwoPaneMinWidthDp
+
+    val listScreen: @Composable (ShoppingList) -> Unit = { list ->
+        // Keyed by list, so picking another list in the side-by-side layout starts its screen fresh.
+        key(list.id) { ListScreen(
+            store = store,
+            engine = engine,
+            data = data,
+            list = list,
+            onBack = { openListId = null },
+            onOpenAisles = { showAisles = true },
+            canImport = canImport,
+            onImport = { showImport = true },
+            onScan = { showScan = true },
+            deals = deals.deals,
+            onDeals = { showDeals = true },
+            notice = notice,
+            onNoticeShown = { engine.clearNotice() },
+        ) }
+    }
+    val listsScreen: @Composable (String?, String?) -> Unit = { selected, shownNotice ->
+        ListsScreen(
+            data = data,
+            onOpen = { openListId = it },
+            onCreate = { name, type, householdId -> openListId = store.createList(name, type, householdId) },
+            onAccount = { showAccount = true },
+            notice = shownNotice,
+            onNoticeShown = { engine.clearNotice() },
+            hasDeals = deals.on && deals.deals.isNotEmpty(),
+            onDeals = { showDeals = true },
+            selectedListId = selected,
+        )
+    }
 
     when {
         openHouseholdId != null -> {
@@ -155,34 +278,25 @@ fun LarderApp(store: LarderStore, engine: SyncEngine, dealsStore: DealsStore) {
             AislesScreen(store = store, data = data, list = openList, onBack = { showAisles = false })
         }
 
-        openList != null -> {
-            BackHandler { openListId = null }
-            ListScreen(
-                store = store,
-                engine = engine,
-                data = data,
-                list = openList,
-                onBack = { openListId = null },
-                onOpenAisles = { showAisles = true },
-                canImport = canImport,
-                onImport = { showImport = true },
-                onScan = { showScan = true },
-                deals = deals.deals,
-                onDeals = { showDeals = true },
-                notice = notice,
-                onNoticeShown = { engine.clearNotice() },
-            )
+        wide -> {
+            BackHandler(enabled = openList != null) { openListId = null }
+            Row(Modifier.fillMaxSize()) {
+                Box(Modifier.width(ListsPaneWidth).fillMaxHeight()) {
+                    // Sync messages show in one pane only: the open list's, or this one when none is open.
+                    listsScreen(openList?.id, if (openList == null) notice else null)
+                }
+                VerticalDivider()
+                Box(Modifier.weight(1f).fillMaxHeight()) {
+                    if (openList != null) listScreen(openList) else NoListOpenPane()
+                }
+            }
         }
 
-        else -> ListsScreen(
-            data = data,
-            onOpen = { openListId = it },
-            onCreate = { name, type, householdId -> openListId = store.createList(name, type, householdId) },
-            onAccount = { showAccount = true },
-            notice = notice,
-            onNoticeShown = { engine.clearNotice() },
-            hasDeals = deals.on && deals.deals.isNotEmpty(),
-            onDeals = { showDeals = true },
-        )
+        openList != null -> {
+            BackHandler { openListId = null }
+            listScreen(openList)
+        }
+
+        else -> listsScreen(null, notice)
     }
 }

@@ -27,6 +27,37 @@ class AppSettings private constructor(context: Context) {
         _scanCamera.value = on
     }
 
+    private val _textScale = MutableStateFlow(prefs.getFloat(KEY_TEXT_SCALE, 1f))
+
+    /**
+     * How much bigger to make the app's text than the phone's own font size, for a tablet on the
+     * fridge read from across the kitchen. 1 is the same size as the rest of the phone.
+     */
+    val textScale: StateFlow<Float> = _textScale.asStateFlow()
+
+    fun setTextScale(scale: Float) {
+        prefs.edit().putFloat(KEY_TEXT_SCALE, scale).apply()
+        _textScale.value = scale
+    }
+
+    private val _keepScreenOn = MutableStateFlow(
+        ScreenOn.entries.find { it.name == prefs.getString(KEY_KEEP_SCREEN_ON, null) } ?: ScreenOn.NEVER
+    )
+
+    /** Whether the screen stays on while the app is open: for a tablet on the wall. */
+    val keepScreenOn: StateFlow<ScreenOn> = _keepScreenOn.asStateFlow()
+
+    fun setKeepScreenOn(mode: ScreenOn) {
+        prefs.edit().putString(KEY_KEEP_SCREEN_ON, mode.name).apply()
+        _keepScreenOn.value = mode
+    }
+
+    enum class ScreenOn(val label: String) {
+        NEVER("Off"),
+        WHILE_CHARGING("While charging"),
+        ALWAYS("Always"),
+    }
+
     fun setProductLanguage(code: String) {
         prefs.edit().putString(KEY_PRODUCT_LANGUAGE, code).apply()
         _productLanguage.value = code
@@ -36,6 +67,11 @@ class AppSettings private constructor(context: Context) {
         const val DEFAULT_LANGUAGE = "en"
         private const val KEY_PRODUCT_LANGUAGE = "productLanguage"
         private const val KEY_SCAN_CAMERA = "scanCamera"
+        private const val KEY_TEXT_SCALE = "textScale"
+        private const val KEY_KEEP_SCREEN_ON = "keepScreenOn"
+
+        /** The text sizes offered, as (scale, label). */
+        val TEXT_SCALES = listOf(1f to "Normal", 1.15f to "Large", 1.3f to "Larger", 1.5f to "Largest")
 
         /** The languages offered, as (code, name in that language). */
         val LANGUAGES = listOf("en" to "English", "fr" to "Français")

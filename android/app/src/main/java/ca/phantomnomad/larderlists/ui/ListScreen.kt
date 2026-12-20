@@ -301,6 +301,7 @@ fun ListScreen(
                 .padding(padding)
                 .consumeWindowInsets(padding)
                 .imePadding()
+                .readableWidth()
         ) {
             val card = MaterialTheme.colorScheme.surfaceContainerLowest
             val aisles = categories.associateBy { it.id }
@@ -638,7 +639,7 @@ private fun AddItemButton(onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 8.dp)
-            .height(52.dp),
+            .heightIn(min = 52.dp),
     ) {
         Icon(painterResource(R.drawable.ic_add), contentDescription = null)
         Spacer(Modifier.width(8.dp))

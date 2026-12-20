@@ -96,7 +96,7 @@ fun RememberedScreen(store: LarderStore, data: LarderData, onBack: () -> Unit) {
             )
         },
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding)) {
+        Column(Modifier.fillMaxSize().padding(padding).readableWidth()) {
             Text(
                 "The aisle, emoji, barcode and last price the app fills in for each product. " +
                     "Forget one to have it looked up fresh next time. Items already on your lists stay as they are.",
