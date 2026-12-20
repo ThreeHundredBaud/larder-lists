@@ -199,6 +199,7 @@ fun HouseholdScreen(engine: SyncEngine, data: LarderData, householdId: String, o
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
+                .readableWidth()
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {

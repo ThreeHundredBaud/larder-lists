@@ -183,6 +183,7 @@ fun ImportScreen(engine: SyncEngine, store: LarderStore, data: LarderData, list:
                     .fillMaxSize()
                     .padding(padding)
                     .verticalScroll(rememberScrollState())
+                    .readableWidth()
                     .padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -219,7 +220,7 @@ fun ImportScreen(engine: SyncEngine, store: LarderStore, data: LarderData, list:
                 }
             }
 
-            Stage.Review -> Column(Modifier.fillMaxSize().padding(padding)) {
+            Stage.Review -> Column(Modifier.fillMaxSize().padding(padding).readableWidth()) {
                 val chosen = rows.count { it.checked }
                 Text(
                     "Found ${rows.size} ingredients. Untick anything you already have. Tap an item to change it.",
@@ -267,7 +268,7 @@ fun ImportScreen(engine: SyncEngine, store: LarderStore, data: LarderData, list:
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 12.dp, vertical = 8.dp)
-                        .height(52.dp),
+                        .heightIn(min = 52.dp),
                 ) {
                     Text(
                         if (chosen == 1) "Add 1 item to ${list.name}" else "Add $chosen items to ${list.name}",

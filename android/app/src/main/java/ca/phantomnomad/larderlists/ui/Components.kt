@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -20,6 +22,19 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+
+/**
+ * The widest a screen's content gets. On a tablet the green bar still spans the screen, but lists,
+ * forms and buttons stay this wide and centred, so a row's checkbox and price aren't far apart.
+ */
+val ReadableWidth = 720.dp
+
+/** Fills the width up to [ReadableWidth], centred. Put it on a screen's content, under its top bar. */
+fun Modifier.readableWidth(max: Dp = ReadableWidth): Modifier = this
+    .fillMaxWidth()
+    .wrapContentWidth(Alignment.CenterHorizontally)
+    .widthIn(max = max)
+    .fillMaxWidth()
 
 /** An emoji in a soft round badge. Blank shows a small dot instead. */
 @Composable
