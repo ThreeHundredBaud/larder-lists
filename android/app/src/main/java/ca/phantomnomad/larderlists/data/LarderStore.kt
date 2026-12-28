@@ -2,6 +2,7 @@ package ca.phantomnomad.larderlists.data
 
 import android.content.Context
 import ca.phantomnomad.larderlists.domain.Inventory
+import ca.phantomnomad.larderlists.domain.PutAway
 import ca.phantomnomad.larderlists.domain.nameKey
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -226,6 +227,76 @@ class LarderStore private constructor(private val file: File) {
         if (removed.isEmpty()) return removed
         mutate { d -> d.copy(items = syncParents(d.items - removed.toSet())) }
         return removed
+    }
+
+    /** What [putAway] changed, so Undo can put it all back. */
+    data class PutAwayUndo(val removed: List<Item>, val inventoryBefore: List<Item>, val created: List<String>) {
+        val isEmpty: Boolean get() = removed.isEmpty()
+    }
+
+    /**
+     * Puts bought items away: each goes into its inventory (counted up if it's already there, by
+     * name) and comes off its shopping list, with its sub-items. [moves]: shopping item id to inventory id.
+     */
+    fun putAway(moves: Map<String, String>): PutAwayUndo {
+        val start = _data.value
+        val removed = start.items.filter { it.id in moves || it.parentId in moves }
+        val before = mutableListOf<Item>()
+        val created = mutableListOf<String>()
+        mutate { d ->
+            // The change can be run more than once if another change lands at the same moment.
+            before.clear()
+            created.clear()
+            var items = d.items
+            var products = d.products
+            var itemMemory = d.itemMemory
+            var iconMemory = d.iconMemory
+            for ((itemId, inventoryId) in moves) {
+                val bought = d.items.find { it.id == itemId } ?: continue
+                val inventory = d.lists.find { it.id == inventoryId && it.isInventory } ?: continue
+                val key = nameKey(bought.name)
+                val n = PutAway.howMany(bought)
+                val there = items.find { it.listId == inventoryId && it.parentId == null && nameKey(it.name) == key }
+                items = if (there != null) {
+                    before += there
+                    val count = Inventory.count(there)
+                    items.map { if (it.id == there.id && count != null) Inventory.withCount(it, count + n) else it }
+                } else {
+                    val order = (items.filter { it.listId == inventoryId && it.parentId == null }.maxOfOrNull { it.sortOrder } ?: 0L) + 1
+                    val id = Ids.newId()
+                    created += id
+                    // A count goes in as the count; something like "2 kg" is kept as it is.
+                    val quantity = when {
+                        bought.quantity.trim().toIntOrNull() != null -> if (n > 1) n.toString() else ""
+                        else -> bought.quantity.trim()
+                    }
+                    items + Item(
+                        id = id, listId = inventoryId, parentId = null, name = bought.name.trim(), quantity = quantity,
+                        note = bought.note, categoryId = bought.categoryId, sortOrder = order, icon = bought.icon,
+                    )
+                }
+                val code = d.products.find { it.householdId == inventory.householdId && it.nameKey == key }?.code
+                products = withProduct(d.copy(products = products), inventory.householdId, bought.name, code, bought.icon, bought.categoryId, null)
+                bought.categoryId?.let { itemMemory = itemMemory + (key to it) }
+                if (bought.icon.isNotBlank()) iconMemory = iconMemory + (key to bought.icon)
+            }
+            d.copy(
+                items = syncParents(items.filterNot { it.id in moves || it.parentId in moves }),
+                products = products, itemMemory = itemMemory, iconMemory = iconMemory,
+            )
+        }
+        return PutAwayUndo(removed, before, created)
+    }
+
+    /** Undoes [putAway]: the shopping items come back and the inventories are as they were. */
+    fun undoPutAway(undo: PutAwayUndo) {
+        mutate { d ->
+            val back = undo.inventoryBefore.associateBy { it.id }
+            val existing = d.items.map { it.id }.toSet()
+            val items = d.items.filterNot { it.id in undo.created }.map { back[it.id] ?: it } +
+                undo.removed.filterNot { it.id in existing }
+            d.copy(items = syncParents(items))
+        }
     }
 
     /** Puts back items removed by deleteItem or clearDone. */

@@ -389,3 +389,39 @@ export async function mealIdeas(body) {
 export async function readRecipe(body) {
   return pb.send("POST", "/api/larder/read-recipe", body);
 }
+
+// ---- Already at home ---------------------------------------------------
+// The same rules as the app's OnHand: "Bacon" finds "Maple bacon", and "Maple Leaf Bacon 375 g" finds "Bacon".
+
+const FILLER = new Set(["a", "an", "and", "the", "of", "with", "in", "for", "or", "fresh", "frozen", "organic",
+  "pack", "package", "family", "size", "value", "large", "small", "medium", "g", "kg", "ml", "l", "lb", "lbs", "oz", "pk", "ct"]);
+
+function singular(w) {
+  if (w.length > 4 && w.endsWith("ies")) return w.slice(0, -3) + "y";
+  if (w.length > 4 && (w.endsWith("oes") || w.endsWith("ches") || w.endsWith("shes"))) return w.slice(0, -2);
+  if (w.length > 3 && w.endsWith("s") && !w.endsWith("ss")) return w.slice(0, -1);
+  return w;
+}
+
+function nameWords(name) {
+  return new Set(String(name).toLowerCase().split(/[^\p{L}]+/u).filter((w) => w.length > 1 && !FILLER.has(w)).map(singular));
+}
+
+export function sameThing(a, b) {
+  const wa = nameWords(a), wb = nameWords(b);
+  if (!wa.size || !wb.size) return false;
+  const all = (x, y) => [...x].every((w) => y.has(w));
+  return all(wa, wb) || all(wb, wa);
+}
+
+/** What the household of a shopping list already has of this name: ["Maple bacon: 2 in Freezer"]. */
+export function alreadyHave(list, name) {
+  if (list.type === "inventory") return [];
+  const household = list.household || "";
+  const inventories = new Map(allLists()
+    .filter((l) => l.type === "inventory" && (l.household || "") === household).map((l) => [l.id, l]));
+  return [...store.items.values()]
+    .filter((i) => !i.parent && !i.done && inventories.has(i.list) && sameThing(name, i.name))
+    .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()))
+    .map((i) => `${i.name}: ${inventoryCount(i) ?? String(i.quantity || "").trim()} in ${inventories.get(i.list).name}`);
+}

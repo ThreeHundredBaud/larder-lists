@@ -3,11 +3,13 @@ package ca.phantomnomad.larderlists.ui
 import androidx.compose.foundation.clickable
 import ca.phantomnomad.larderlists.ui.theme.larderBarColors
 import ca.phantomnomad.larderlists.domain.Emoji
+import ca.phantomnomad.larderlists.domain.OnHand
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Button
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -26,6 +28,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -152,6 +155,9 @@ fun ListScreen(
     var expanded by remember(list.id) { mutableStateOf(setOf<String>()) }
     var editing by remember { mutableStateOf<Item?>(null) }
     var adding by remember { mutableStateOf<String?>(null) }
+    var puttingAway by remember { mutableStateOf(false) }
+    // An item being added to a shopping list that's already at home: asks before adding it.
+    var alreadyHave by remember { mutableStateOf<Pair<ItemDetails, List<OnHand.Match>>?>(null) }
     var menuOpen by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     var sharing by remember { mutableStateOf(false) }
@@ -274,6 +280,13 @@ fun ListScreen(
                                 },
                             )
                             if (!list.isInventory) DropdownMenuItem(
+                                text = { Text("Put away bought items…") },
+                                onClick = {
+                                    menuOpen = false
+                                    puttingAway = true
+                                },
+                            )
+                            if (!list.isInventory) DropdownMenuItem(
                                 text = { Text("Clear bought items") },
                                 onClick = {
                                     menuOpen = false
@@ -388,6 +401,24 @@ fun ListScreen(
                     modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp),
                 )
             }
+            // Home from the store: send what was bought to the pantry, freezer...
+            val boughtCount = if (list.isInventory) 0 else topLevel.count { it.done }
+            val hasInventories = !list.isInventory && data.lists.any { it.isInventory && it.householdId == list.householdId }
+            if (boughtCount > 0 && hasInventories) {
+                FilledTonalButton(
+                    onClick = { puttingAway = true },
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 12.dp, end = 12.dp, top = 8.dp)
+                        .heightIn(min = 48.dp),
+                ) {
+                    Text(
+                        if (boughtCount == 1) "🏠 Put away 1 bought item" else "🏠 Put away $boughtCount bought items",
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                }
+            }
             AddItemButton(onClick = { adding = "" })
         }
     }
@@ -433,13 +464,61 @@ fun ListScreen(
             lastPrice = ::lastPriceFor,
             onDismiss = { adding = null },
             onSave = { d ->
-                store.saveItem(
+                val have = OnHand.find(data, list, d.name)
+                if (have.isNotEmpty()) alreadyHave = d to have
+                else store.saveItem(
                     list.id, null, d.name, d.quantity, d.note, d.categoryId, d.icon, d.keepChildIds, d.newChildNames,
                     priceCents = d.priceCents,
                 )
                 adding = null
             },
             onDelete = null,
+        )
+    }
+
+    if (puttingAway) {
+        PutAwayDialog(
+            data = data,
+            list = list,
+            onDismiss = { puttingAway = false },
+            onPutAway = { moves ->
+                puttingAway = false
+                val undo = store.putAway(moves)
+                if (!undo.isEmpty) scope.launch {
+                    snackbar.currentSnackbarData?.dismiss()
+                    val n = moves.size
+                    val result = snackbar.showSnackbar(
+                        if (n == 1) "Put away 1 item" else "Put away $n items",
+                        actionLabel = "Undo",
+                        duration = SnackbarDuration.Long,
+                    )
+                    if (result == SnackbarResult.ActionPerformed) store.undoPutAway(undo)
+                }
+            },
+        )
+    }
+
+    alreadyHave?.let { (d, have) ->
+        AlertDialog(
+            onDismissRequest = { alreadyHave = null },
+            title = { Text("You already have ${d.name.trim()}") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    for (m in have) Text("🏠 ${m.describe}")
+                    Spacer(Modifier.height(4.dp))
+                    Text("Add it to ${list.name} anyway?", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    store.saveItem(
+                        list.id, null, d.name, d.quantity, d.note, d.categoryId, d.icon, d.keepChildIds, d.newChildNames,
+                        priceCents = d.priceCents,
+                    )
+                    alreadyHave = null
+                }) { Text("Add anyway") }
+            },
+            dismissButton = { TextButton(onClick = { alreadyHave = null }) { Text("Don't add") } },
         )
     }
 

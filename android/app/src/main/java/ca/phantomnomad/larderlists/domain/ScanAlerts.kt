@@ -59,6 +59,12 @@ class ScanAlerts(context: Context) {
         alert(words, ToneGenerator.TONE_PROP_BEEP2, 250)
     }
 
+    /** It's going on a shopping list, but the household already has some. [words]: "Already have bacon, 2 in Freezer". */
+    fun alreadyHave(words: String) {
+        buzz(longArrayOf(0, 80, 80, 80, 80, 80))
+        alert(words, ToneGenerator.TONE_PROP_PROMPT, 300, queue = true)
+    }
+
     /** The barcode isn't in the product database. */
     fun notFound() {
         buzz(longArrayOf(0, 350))
@@ -71,13 +77,14 @@ class ScanAlerts(context: Context) {
         alert("Couldn't look it up", ToneGenerator.TONE_PROP_NACK, 400)
     }
 
-    private fun alert(words: String, tone: Int, toneMs: Int) {
+    /** [queue]: say it after anything already being said (like "French name"), instead of cutting it off. */
+    private fun alert(words: String, tone: Int, toneMs: Int, queue: Boolean = false) {
         val mode = mode()
         if (mode == AppSettings.ScanAlerts.OFF || !soundAllowed()) return
         if (mode == AppSettings.ScanAlerts.SPOKEN) {
             val voice = speech()
             if (voice != null && ttsReady) {
-                voice.speak(words, TextToSpeech.QUEUE_FLUSH, null, "larder-scan")
+                voice.speak(words, if (queue) TextToSpeech.QUEUE_ADD else TextToSpeech.QUEUE_FLUSH, null, "larder-scan")
                 return
             }
             // The voice isn't ready (or the phone has none): beep instead, this time.
