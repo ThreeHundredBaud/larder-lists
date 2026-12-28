@@ -4,6 +4,15 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Buzzes when a scan comes back in another language or isn't found. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!-- Lets the app find the phone's voice, to say scan warnings out loud. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <application

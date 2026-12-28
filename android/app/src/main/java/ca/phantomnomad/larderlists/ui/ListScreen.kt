@@ -136,6 +136,14 @@ fun ListScreen(
     }
 
     /** "Last time" price for a product name, from the household's product memory. */
+    /** Barcodes your household has scanned for this name, newest first. */
+    fun barcodesFor(name: String): List<String> =
+        data.products
+            .filter { it.householdId == list.householdId && it.nameKey == nameKey(name) && it.code.isNotBlank() }
+            .sortedByDescending { it.lastPriceAt ?: 0L }
+            .map { it.code }
+            .distinct()
+
     fun lastPriceFor(name: String): String? =
         data.products.find { it.householdId == list.householdId && it.nameKey == nameKey(name) }
             ?.lastPriceCents?.let { formatPrice(it) }
@@ -395,6 +403,7 @@ fun ListScreen(
             suggestAisle = { null },
             trackPrices = list.trackPrices && !list.isInventory,
             lastPrice = ::lastPriceFor,
+            barcodes = if (item.parentId == null) barcodesFor(item.name) else emptyList(),
             onDismiss = { editing = null },
             onSave = { d ->
                 store.saveItem(
