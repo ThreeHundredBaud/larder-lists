@@ -85,6 +85,9 @@ class PocketBase(baseUrl: String, private val http: OkHttpClient = defaultClient
     fun create(collection: String, body: JSONObject): JSONObject =
         request("POST", "/api/collections/$collection/records", body)
 
+    fun get(collection: String, id: String): JSONObject =
+        request("GET", "/api/collections/$collection/records/$id")
+
     fun update(collection: String, id: String, body: JSONObject): JSONObject =
         request("PATCH", "/api/collections/$collection/records/$id", body)
 

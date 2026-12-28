@@ -59,6 +59,7 @@ data class Household(
     val postalCode: String = "",
     /** Which stores' fliers: "grocery", "all", or store names separated by commas; blank means the server's default. */
     val flyerStores: String = "",
+    val createdAt: Long = 0L,
 )
 
 /** "T9W1B8" as "T9W 1B8"; anything else (a US ZIP code) as it is. */
@@ -66,6 +67,21 @@ fun prettyPostal(code: String): String =
     if (code.length == 6 && code[0].isLetter()) code.substring(0, 3) + " " + code.substring(3) else code
 
 /** Someone in a household. [name] and [email] are copied onto the membership by the server. */
+/** The households [userId] is in, oldest first. */
+fun LarderData.householdsOf(userId: String?): List<Household> =
+    households
+        .filter { h -> members.any { it.householdId == h.id && (userId == null || it.userId == userId) } }
+        .sortedWith(compareBy({ it.createdAt }, { it.name.lowercase() }))
+
+/**
+ * Where new lists and recipes go by default: the household [userId] chose ([chosen]) if they're
+ * still in it, otherwise their oldest household, or null (just them) if they're in none.
+ */
+fun LarderData.defaultHouseholdFor(userId: String?, chosen: String?): String? {
+    val mine = householdsOf(userId)
+    return mine.find { it.id == chosen }?.id ?: mine.firstOrNull()?.id
+}
+
 data class Member(
     val id: String,
     val householdId: String,

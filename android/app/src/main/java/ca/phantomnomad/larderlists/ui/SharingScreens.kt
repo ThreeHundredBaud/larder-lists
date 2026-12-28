@@ -45,6 +45,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import ca.phantomnomad.larderlists.R
 import ca.phantomnomad.larderlists.data.LarderData
+import ca.phantomnomad.larderlists.data.defaultHouseholdFor
+import ca.phantomnomad.larderlists.data.householdsOf
 import ca.phantomnomad.larderlists.data.ShoppingList
 import ca.phantomnomad.larderlists.data.prettyPostal
 import ca.phantomnomad.larderlists.sync.ApiException
@@ -166,6 +168,8 @@ fun HouseholdScreen(engine: SyncEngine, data: LarderData, householdId: String, o
     val invites = data.invites.filter { it.householdId == householdId }
     val listCount = data.lists.count { it.householdId == householdId }
     val myMembership = members.find { it.userId == me }
+    val isDefault = data.defaultHouseholdFor(me, session?.defaultHouseholdId) == householdId
+    val householdCount = data.householdsOf(me).size
 
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
@@ -208,6 +212,22 @@ fun HouseholdScreen(engine: SyncEngine, data: LarderData, householdId: String, o
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+
+            if (myMembership != null && householdCount > 1) {
+                if (isDefault) {
+                    Text(
+                        "⭐ Your default household: new lists and recipes go here unless you choose otherwise, and its store fliers are the ones you see.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                } else {
+                    OutlinedButton(
+                        onClick = { scope.runAction({ busy = it }, { error = it }) { engine.setDefaultHousehold(householdId) } },
+                        enabled = !busy,
+                        modifier = Modifier.padding(top = 8.dp),
+                    ) { Text("⭐ Make this my default household") }
+                }
+            }
 
             SectionTitle("People")
             for (member in members) {

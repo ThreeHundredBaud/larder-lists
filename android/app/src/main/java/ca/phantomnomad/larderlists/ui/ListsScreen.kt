@@ -46,6 +46,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import ca.phantomnomad.larderlists.R
 import ca.phantomnomad.larderlists.data.Household
+import ca.phantomnomad.larderlists.data.householdsOf
 import ca.phantomnomad.larderlists.data.LarderData
 import ca.phantomnomad.larderlists.data.ListType
 import ca.phantomnomad.larderlists.domain.ListText
@@ -66,6 +67,8 @@ fun ListsScreen(
     /** The list open beside this one on a tablet, shown highlighted. */
     selectedListId: String? = null,
     onRecipes: () -> Unit = {},
+    /** Where a new list goes unless you choose otherwise. */
+    defaultHouseholdId: String? = null,
 ) {
     val context = LocalContext.current
     var showNewList by remember { mutableStateOf(false) }
@@ -158,7 +161,8 @@ fun ListsScreen(
 
     if (showNewList) {
         NewListDialog(
-            households = data.households.filter { h -> data.members.any { it.householdId == h.id } },
+            households = data.householdsOf(null),
+            defaultHouseholdId = defaultHouseholdId,
             onDismiss = { showNewList = false },
             onCreate = { name, type, householdId ->
                 showNewList = false
@@ -293,13 +297,16 @@ fun ListType.label(): String = when (this) {
 @Composable
 private fun NewListDialog(
     households: List<Household>,
+    defaultHouseholdId: String?,
     onDismiss: () -> Unit,
     onCreate: (String, ListType, String?) -> Unit,
 ) {
     var name by remember { mutableStateOf("") }
     var type by remember { mutableStateOf(ListType.GROCERY) }
-    // New lists go into your household by default, if you have one.
-    var householdId by remember { mutableStateOf(households.firstOrNull()?.id) }
+    // New lists go into your default household, if you have one.
+    var householdId by remember {
+        mutableStateOf(households.find { it.id == defaultHouseholdId }?.id ?: households.firstOrNull()?.id)
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,

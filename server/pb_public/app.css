@@ -299,3 +299,7 @@ main { padding: 20px; }
   .steps li { break-inside: avoid; }
   a { color: #000; }
 }
+
+/* The default household picker under the lists. */
+.default-household { margin-top: 28px; max-width: 420px; }
+.default-household:empty { display: none; }
