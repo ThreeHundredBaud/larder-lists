@@ -87,6 +87,9 @@ import ca.phantomnomad.larderlists.data.parsePrice
 import ca.phantomnomad.larderlists.domain.Emoji
 import ca.phantomnomad.larderlists.domain.ScanMatching
 import ca.phantomnomad.larderlists.domain.nameKey
+import ca.phantomnomad.larderlists.domain.NameLanguage
+import ca.phantomnomad.larderlists.domain.ScanAlerts
+import ca.phantomnomad.larderlists.sync.Lookup
 import ca.phantomnomad.larderlists.sync.OpenFoodFacts
 import ca.phantomnomad.larderlists.ui.theme.larderBarColors
 import com.google.zxing.BarcodeFormat
@@ -118,11 +121,18 @@ private data class Pending(
     val separate: Boolean = false,
     /** Inventory only: take [count] of [matchId] out, instead of adding. */
     val takeOut: Boolean = false,
+    /** Its name came back in another language: shown, so it can be renamed. */
+    val otherLanguage: Boolean = false,
+    /** An English name to offer instead (from the product's categories). */
+    val suggestion: String? = null,
+    /** The language its name is in ("French"), when known. */
+    val languageName: String? = null,
 )
 
 /** A question the scan flow is waiting on: a name for an unknown barcode, or a price. */
 private sealed interface Ask {
-    data class Name(val code: String, val answer: CompletableDeferred<String?>) : Ask
+    /** [failed]: it couldn't be looked up (no connection), rather than not being in the database. */
+    data class Name(val code: String, val answer: CompletableDeferred<String?>, val failed: Boolean = false) : Ask
     data class Price(val name: String, val lastPrice: String?, val answer: CompletableDeferred<Long?>) : Ask
 }
 
@@ -148,6 +158,13 @@ fun ScanScreen(store: LarderStore, data: LarderData, list: ShoppingList, onBack:
     // follows the media volume, and stays quiet when the phone is on silent or vibrate.
     val beeper = remember(context) {
         context.findActivity()?.let { activity -> BeepManager(activity).apply { isBeepEnabled = true; isVibrateEnabled = false } }
+    }
+
+    // Spoken or beeped warnings for a scan that needs a second look.
+    val alerts = remember(context) { ScanAlerts(context) }
+    DisposableEffect(alerts) {
+        alerts.warmUp()
+        onDispose { alerts.release() }
     }
 
     val pending = remember { mutableStateListOf<Pending>() }
@@ -233,11 +250,23 @@ fun ScanScreen(store: LarderStore, data: LarderData, list: ShoppingList, onBack:
 
         // 1. What is it? Our own memory first, then Open Food Facts, then ask.
         status = "Looking up $code…"
-        val found = if (known == null) OpenFoodFacts.lookup(code, AppSettings.get(context).productLanguage.value) else null
+        val language = AppSettings.get(context).productLanguage.value
+        val lookup = if (known == null) OpenFoodFacts.find(code, language) else null
+        val found = (lookup as? Lookup.Found)?.product
         val looked = (known?.name ?: found?.name)?.trim().orEmpty()
+        val otherLanguage = found != null && !found.inYourLanguage
+        when {
+            // "Spanish name" when Open Food Facts says which language it is, else "Not in English".
+            otherLanguage -> alerts.wrongLanguage(
+                found?.nameLanguage?.let { "$it name" }
+                    ?: if (language == "en") "Not in English" else "Other language"
+            )
+            lookup == Lookup.NotFound -> alerts.notFound()
+            lookup == Lookup.Failed -> alerts.lookupFailed()
+        }
         val name: String = if (looked.isNotEmpty()) looked else {
             val answer = CompletableDeferred<String?>()
-            ask = Ask.Name(code, answer)
+            ask = Ask.Name(code, answer, failed = lookup == Lookup.Failed)
             val typed = answer.await()?.trim().orEmpty()
             ask = null
             if (typed.isEmpty()) {
@@ -278,8 +307,15 @@ fun ScanScreen(store: LarderStore, data: LarderData, list: ShoppingList, onBack:
             ?: firstAisle(Emoji.suggestAisleNames(name))
             ?: fromCategories?.let { firstAisle(it.aisles) }
         nextId += 1
-        pending.add(0, Pending(nextId, code, name, icon, aisle, price, matchId = matchId))
-        status = "Scanned $name. Scan the next one, or tap Add."
+        pending.add(
+            0,
+            Pending(
+                nextId, code, name, icon, aisle, price, matchId = matchId,
+                otherLanguage = otherLanguage, suggestion = found?.suggestion, languageName = found?.nameLanguage,
+            ),
+        )
+        status = if (otherLanguage) "Scanned $name, which isn't in your language. Tap it to rename it, or scan the next one."
+        else "Scanned $name. Scan the next one, or tap Add."
     }
 
     // Barcodes from the camera and from a Bluetooth scanner wait here and are handled one at a
@@ -493,6 +529,8 @@ fun ScanScreen(store: LarderStore, data: LarderData, list: ShoppingList, onBack:
                     val renamed = name != p.name
                     pending[i] = p.copy(
                         name = name,
+                        // Renamed: the warning has done its job.
+                        otherLanguage = p.otherLanguage && !renamed,
                         priceCents = price,
                         aisleId = aisleId,
                         // A new name may look like a different list item, or none.
@@ -632,6 +670,15 @@ private fun PendingRow(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (p.otherLanguage) {
+                Text(
+                    "🌐 " + (p.languageName?.let { "$it name" } ?: "Not in your language") +
+                        ": tap to rename" + (p.suggestion?.let { " (maybe “$it”)" } ?: ""),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.tertiary,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+            }
             if (match != null && !inventory && !p.takeOut) {
                 Text(
                     if (p.separate) "Tick “${match.name}” instead" else "Add separately",
@@ -674,6 +721,17 @@ private fun EditPendingDialog(
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                     modifier = Modifier.fillMaxWidth(),
                 )
+                if (p.otherLanguage) {
+                    Text(
+                        "This name is only in another language in the product database. Type the name you use; " +
+                            "your household's phones will remember it for this barcode.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    p.suggestion?.takeIf { it != name }?.let { s ->
+                        OutlinedButton(onClick = { name = s }) { Text("Use “$s”") }
+                    }
+                }
                 if (showPrice) {
                     OutlinedTextField(
                         value = priceText,
@@ -728,7 +786,8 @@ private fun NameForBarcodeDialog(ask: Ask.Name) {
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    "Barcode ${ask.code} isn't in the product database yet. Name it once and your household's phones will know it next time.",
+                    if (ask.failed) "Barcode ${ask.code} couldn't be looked up (no connection?). Name it now, or skip it and scan it again later."
+                    else "Barcode ${ask.code} isn't in the product database yet. Name it once and your household's phones will know it next time.",
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 OutlinedTextField(

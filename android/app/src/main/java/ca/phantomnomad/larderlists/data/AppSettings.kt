@@ -58,6 +58,24 @@ class AppSettings private constructor(context: Context) {
         ALWAYS("Always"),
     }
 
+    private val _scanAlerts = MutableStateFlow(
+        ScanAlerts.entries.find { it.name == prefs.getString(KEY_SCAN_ALERTS, null) } ?: ScanAlerts.SPOKEN
+    )
+
+    /** How a scan that needs a second look (another language, not found) is announced. */
+    val scanAlerts: StateFlow<ScanAlerts> = _scanAlerts.asStateFlow()
+
+    fun setScanAlerts(mode: ScanAlerts) {
+        prefs.edit().putString(KEY_SCAN_ALERTS, mode.name).apply()
+        _scanAlerts.value = mode
+    }
+
+    enum class ScanAlerts(val label: String) {
+        SPOKEN("Spoken"),
+        TONES("Tones"),
+        OFF("Off"),
+    }
+
     fun setProductLanguage(code: String) {
         prefs.edit().putString(KEY_PRODUCT_LANGUAGE, code).apply()
         _productLanguage.value = code
@@ -69,6 +87,7 @@ class AppSettings private constructor(context: Context) {
         private const val KEY_SCAN_CAMERA = "scanCamera"
         private const val KEY_TEXT_SCALE = "textScale"
         private const val KEY_KEEP_SCREEN_ON = "keepScreenOn"
+        private const val KEY_SCAN_ALERTS = "scanAlerts"
 
         /** The text sizes offered, as (scale, label). */
         val TEXT_SCALES = listOf(1f to "Normal", 1.15f to "Large", 1.3f to "Larger", 1.5f to "Largest")

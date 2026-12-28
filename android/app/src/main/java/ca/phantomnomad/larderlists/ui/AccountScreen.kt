@@ -148,6 +148,7 @@ private fun ProductLanguageSetting() {
     val context = LocalContext.current
     val settings = remember { AppSettings.get(context) }
     val current by settings.productLanguage.collectAsState()
+    val alerts by settings.scanAlerts.collectAsState()
     Column(Modifier.fillMaxWidth().padding(top = 16.dp)) {
         Text("Product names", style = MaterialTheme.typography.titleSmall)
         Text(
@@ -161,6 +162,22 @@ private fun ProductLanguageSetting() {
                     selected = current == code,
                     onClick = { settings.setProductLanguage(code) },
                     label = { Text(name) },
+                )
+            }
+        }
+        Text("Scan warnings", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 16.dp))
+        Text(
+            "When a scanned product's name is only in another language, or the barcode isn't known. " +
+                "The phone also buzzes, so you feel it on vibrate.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
+            for (mode in AppSettings.ScanAlerts.entries) {
+                FilterChip(
+                    selected = alerts == mode,
+                    onClick = { settings.setScanAlerts(mode) },
+                    label = { Text(mode.label) },
                 )
             }
         }
