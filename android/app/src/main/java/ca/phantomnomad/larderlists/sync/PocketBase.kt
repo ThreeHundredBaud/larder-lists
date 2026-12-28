@@ -1,6 +1,8 @@
 package ca.phantomnomad.larderlists.sync
 
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.asRequestBody
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -88,6 +90,37 @@ class PocketBase(baseUrl: String, private val http: OkHttpClient = defaultClient
 
     fun delete(collection: String, id: String) {
         request("DELETE", "/api/collections/$collection/records/$id")
+    }
+
+    // ---- Files -------------------------------------------------------------
+
+    /** Uploads [file] into a record's file field, replacing what was there. Returns the record. */
+    fun uploadFile(collection: String, id: String, field: String, file: java.io.File, mimeType: String): JSONObject {
+        val body = MultipartBody.Builder()
+            .setType(MultipartBody.FORM)
+            .addFormDataPart(field, file.name, file.asRequestBody(mimeType.toMediaType()))
+            .build()
+        val builder = Request.Builder().url("$baseUrl/api/collections/$collection/records/$id").patch(body)
+        token?.let { builder.header("Authorization", it) }
+        http.newCall(builder.build()).execute().use { response ->
+            val text = response.body?.string().orEmpty()
+            if (!response.isSuccessful) throw ApiException(response.code, text)
+            return if (text.isBlank()) JSONObject() else JSONObject(text)
+        }
+    }
+
+    /** A short-lived token for downloading protected files. */
+    fun fileToken(): String = request("POST", "/api/files/token", JSONObject()).getString("token")
+
+    /** Downloads a record's file (with [thumb], a smaller copy like "1200x0"). */
+    fun downloadFile(collection: String, id: String, name: String, fileToken: String, thumb: String? = null): ByteArray {
+        var url = "$baseUrl/api/files/$collection/$id/" + URLEncoder.encode(name, "UTF-8").replace("+", "%20") +
+            "?token=" + URLEncoder.encode(fileToken, "UTF-8")
+        if (thumb != null) url += "&thumb=$thumb"
+        http.newCall(Request.Builder().url(url).build()).execute().use { response ->
+            if (!response.isSuccessful) throw ApiException(response.code, response.body?.string().orEmpty())
+            return response.body?.bytes() ?: ByteArray(0)
+        }
     }
 
     // ---- Recipe import -----------------------------------------------------

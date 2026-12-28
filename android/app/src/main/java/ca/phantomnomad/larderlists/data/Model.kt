@@ -98,6 +98,42 @@ data class Invite(
     val role: String,
 )
 
+/** One line of a recipe's ingredients: "2 cups" of "flour", with an optional note ("sifted"). */
+data class Ingredient(
+    val name: String,
+    val quantity: String = "",
+    val note: String = "",
+)
+
+/**
+ * A saved recipe, kept for a household (or for yourself), like lists.
+ *
+ * [photo] is the photo's file name on the server (blank for none). A photo chosen on this phone
+ * is kept in [RecipePhotos] and sent separately, so [photoLocal] is true until it has been uploaded.
+ */
+data class Recipe(
+    val id: String,
+    val householdId: String?,
+    val ownerId: String?,
+    val title: String,
+    val icon: String = "",
+    val servings: String = "",
+    val prepTime: String = "",
+    val cookTime: String = "",
+    val ingredients: List<Ingredient> = emptyList(),
+    val steps: List<String> = emptyList(),
+    val notes: String = "",
+    val source: String = "",
+    /** Tags such as "Dinner, Baking", as typed. */
+    val tags: String = "",
+    val photo: String = "",
+    val photoLocal: Boolean = false,
+    val createdAt: Long = 0L,
+) {
+    val tagList: List<String> get() = tags.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+    val hasPhoto: Boolean get() = photoLocal || photo.isNotBlank()
+}
+
 /** One line of a shopping list Claude made from a recipe, before the user reviews it. */
 data class ImportedItem(
     val name: String,
@@ -169,6 +205,7 @@ data class LarderData(
     val members: List<Member> = emptyList(),
     val shares: List<Share> = emptyList(),
     val invites: List<Invite> = emptyList(),
+    val recipes: List<Recipe> = emptyList(),
 )
 
 /** The aisles that apply to a list: its household's aisles, or your personal ones. */
@@ -180,6 +217,13 @@ object Collections {
     const val ITEMS = "items"
     const val CATEGORIES = "categories"
     const val PRODUCTS = "products"
+    const val RECIPES = "recipes"
+
+    /**
+     * Not a server collection: an op here means "upload (or remove) this recipe's photo", sent
+     * after the recipe itself, since photos go up as a file rather than in the record's JSON.
+     */
+    const val RECIPE_PHOTOS = "recipe_photos"
 }
 
 /** "$6.49" from 649 cents. */

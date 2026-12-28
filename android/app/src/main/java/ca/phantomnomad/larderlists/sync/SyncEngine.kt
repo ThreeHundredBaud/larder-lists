@@ -73,6 +73,13 @@ class SyncEngine private constructor(
     /** True when the server can import recipes (it has an AI key set up). */
     val recipeImport: StateFlow<Boolean> = _recipeImport.asStateFlow()
 
+    private val _recipesOnServer = MutableStateFlow(false)
+    /**
+     * True when the server keeps recipes. Until it does (an older server), recipes stay on this
+     * phone and their changes wait in the outbox.
+     */
+    val recipesOnServer: StateFlow<Boolean> = _recipesOnServer.asStateFlow()
+
     private val _session = MutableStateFlow(sessions.load())
     val session: StateFlow<SessionInfo?> = _session.asStateFlow()
 
@@ -244,7 +251,8 @@ class SyncEngine private constructor(
     private fun sendOutbox(pb: PocketBase) {
         val userId = store.syncUserId ?: return
         while (true) {
-            val op = store.data.value.outbox.firstOrNull() ?: return
+            val recipesOn = _recipesOnServer.value
+            val op = store.data.value.outbox.firstOrNull { recipesOn || it.collection !in RECIPE_COLLECTIONS } ?: return
             try {
                 send(pb, op, userId)
                 store.completeOp(op)
@@ -272,6 +280,7 @@ class SyncEngine private constructor(
             Collections.LISTS -> d.lists.find { it.id == op.id }?.name
             Collections.CATEGORIES -> d.categories.find { it.id == op.id }?.name
             Collections.PRODUCTS -> d.products.find { it.id == op.id }?.name
+            Collections.RECIPES, Collections.RECIPE_PHOTOS -> d.recipes.find { it.id == op.id }?.title
             else -> null
         }.orEmpty()
     }
@@ -284,11 +293,14 @@ class SyncEngine private constructor(
             op.collection == Collections.LISTS -> "The server didn't accept a change to the list$named, so it's been undone."
             op.collection == Collections.CATEGORIES -> "The server didn't accept a change to the aisle$named, so it's been undone."
             op.collection == Collections.PRODUCTS -> "The server didn't accept the saved product$named, so it's been undone."
+            op.collection == Collections.RECIPES -> "The server didn't accept a change to the recipe$named, so it's been undone."
+            op.collection == Collections.RECIPE_PHOTOS -> "The server didn't accept the photo for the recipe$named."
             else -> "The server didn't accept the item$named, so it's been undone."
         }
     }
 
     private fun send(pb: PocketBase, op: PendingOp, userId: String) {
+        if (op.collection == Collections.RECIPE_PHOTOS) return sendPhoto(pb, op)
         when (op.kind) {
             OpKind.DELETE -> try {
                 pb.delete(op.collection, op.id)
@@ -307,18 +319,53 @@ class SyncEngine private constructor(
         }
     }
 
+    /** Uploads a recipe's new photo, or removes it on the server. */
+    private fun sendPhoto(pb: PocketBase, op: PendingOp) {
+        try {
+            when (op.kind) {
+                OpKind.UPSERT -> {
+                    val file = store.photos.localFile(op.id)
+                    if (!file.exists()) return
+                    val record = pb.uploadFile(Collections.RECIPES, op.id, "photo", file, "image/jpeg")
+                    store.recipePhotoUploaded(op, record.optString("photo"))
+                }
+                OpKind.DELETE -> pb.update(Collections.RECIPES, op.id, JSONObject().put("photo", ""))
+            }
+        } catch (e: ApiException) {
+            if (e.status != 404) throw e // the recipe is gone from the server: nothing to do
+        }
+    }
+
     private fun pull(pb: PocketBase) {
         val lists = pb.listAll(Collections.LISTS).map(Mapping::listFrom)
         val categories = pb.listAll(Collections.CATEGORIES).map(Mapping::categoryFrom)
         val items = pb.listAll(Collections.ITEMS).map(Mapping::itemFrom)
         val products = pb.listAll(Collections.PRODUCTS).map(Mapping::productFrom)
-        store.applyServerSnapshot(lists, items, categories, products)
+        val recipes = if (_recipesOnServer.value) pb.listAll(Collections.RECIPES).map(Mapping::recipeFrom) else null
+        store.applyServerSnapshot(lists, items, categories, products, recipes)
+        if (recipes != null) downloadPhotos(pb)
 
         val households = pb.listAll(HOUSEHOLDS).map(Mapping::householdFrom)
         val members = pb.listAll(MEMBERS).map(Mapping::memberFrom)
         val shares = pb.listAll(SHARES).map(Mapping::shareFrom)
         val invites = pb.listAll(INVITES).map(Mapping::inviteFrom)
         store.applySharing(households, members, shares, invites)
+    }
+
+    /** Fetches recipe photos that are new on the server, and tidies away ones no longer needed. */
+    private fun downloadPhotos(pb: PocketBase) {
+        val recipes = store.data.value.recipes
+        val missing = recipes.filter { store.photos.needsDownload(it) }
+        if (missing.isNotEmpty()) {
+            val fileToken = runCatching { pb.fileToken() }.getOrNull()
+            if (fileToken != null) for (r in missing) {
+                runCatching {
+                    val bytes = pb.downloadFile(Collections.RECIPES, r.id, r.photo, fileToken, thumb = "1200x0")
+                    if (bytes.isNotEmpty()) store.photos.saveDownloaded(r.id, r.photo, bytes)
+                }.onFailure { Log.w("LarderSync", "Couldn't download the photo for recipe ${r.id}: $it") }
+            }
+        }
+        store.photos.cleanUp(store.data.value.recipes)
     }
 
     // ---- Households and sharing --------------------------------------------
@@ -433,6 +480,13 @@ class SyncEngine private constructor(
         val pb = client ?: return
         val features = runCatching { pb.features() }.getOrNull() ?: return
         _recipeImport.value = features.optBoolean("recipeImport", false)
+        val recipesBefore = _recipesOnServer.value
+        _recipesOnServer.value = features.optBoolean("recipes", false)
+        // The server was just updated: listen for recipe changes too.
+        if (!recipesBefore && _recipesOnServer.value && realtime != null) {
+            disconnectRealtime()
+            if (foreground) connectRealtime()
+        }
         _flyers.value = FlyerSettings(
             on = features.optBoolean("flyers", false),
             defaultPostal = features.optString("flyersDefaultPostal"),
@@ -541,9 +595,11 @@ class SyncEngine private constructor(
         val pb = client ?: return
         if (realtime != null || !foreground) return
         realtime = pb.openRealtime(
-            topics = listOf(
-                Collections.LISTS, Collections.ITEMS, Collections.CATEGORIES, Collections.PRODUCTS,
-                HOUSEHOLDS, MEMBERS, SHARES, INVITES,
+            topics = (
+                listOf(
+                    Collections.LISTS, Collections.ITEMS, Collections.CATEGORIES, Collections.PRODUCTS,
+                    HOUSEHOLDS, MEMBERS, SHARES, INVITES,
+                ) + listOfNotNull(Collections.RECIPES.takeIf { _recipesOnServer.value })
             )
                 .map { "$it/*" },
             handleChange = { requestSync() },
@@ -573,6 +629,7 @@ class SyncEngine private constructor(
         private const val MEMBERS = "household_members"
         private const val SHARES = "list_shares"
         private const val INVITES = "invites"
+        private val RECIPE_COLLECTIONS = setOf(Collections.RECIPES, Collections.RECIPE_PHOTOS)
 
         @Volatile
         private var instance: SyncEngine? = null

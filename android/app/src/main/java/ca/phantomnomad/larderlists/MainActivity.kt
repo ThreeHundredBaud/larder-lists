@@ -32,6 +32,10 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import ca.phantomnomad.larderlists.data.AppSettings
 import ca.phantomnomad.larderlists.ui.NoListOpenPane
+import ca.phantomnomad.larderlists.ui.NoRecipeOpenPane
+import ca.phantomnomad.larderlists.ui.RecipeEditScreen
+import ca.phantomnomad.larderlists.ui.RecipeScreen
+import ca.phantomnomad.larderlists.ui.RecipesScreen
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -146,6 +150,9 @@ private fun isCharging(watch: Boolean): Boolean {
 /** Screens this wide (a tablet in landscape) show the lists and the open list side by side. */
 private const val TwoPaneMinWidthDp = 840
 
+/** editingRecipeId for a recipe that doesn't exist yet. */
+private const val NEW_RECIPE = "new"
+
 /** Width of the lists pane in the side-by-side layout. */
 private val ListsPaneWidth = 360.dp
 
@@ -166,9 +173,16 @@ fun LarderApp(store: LarderStore, engine: SyncEngine, dealsStore: DealsStore) {
     var showAisles by rememberSaveable { mutableStateOf(false) }
     var showImport by rememberSaveable { mutableStateOf(false) }
     var showScan by rememberSaveable { mutableStateOf(false) }
+    var showRecipes by rememberSaveable { mutableStateOf(false) }
+    var openRecipeId by rememberSaveable { mutableStateOf<String?>(null) }
+    // The recipe being edited, or NEW_RECIPE for a new one.
+    var editingRecipeId by rememberSaveable { mutableStateOf<String?>(null) }
+    val recipesOnServer by engine.recipesOnServer.collectAsState()
+    val session by engine.session.collectAsState()
     val canImport by engine.recipeImport.collectAsState()
     val notice by engine.notice.collectAsState()
     val openList = openListId?.let { id -> data.lists.find { it.id == id } }
+    val openRecipe = openRecipeId?.let { id -> data.recipes.find { it.id == id } }
     val wide = LocalConfiguration.current.screenWidthDp >= TwoPaneMinWidthDp
 
     val listScreen: @Composable (ShoppingList) -> Unit = { list ->
@@ -200,7 +214,36 @@ fun LarderApp(store: LarderStore, engine: SyncEngine, dealsStore: DealsStore) {
             hasDeals = deals.on && deals.deals.isNotEmpty(),
             onDeals = { showDeals = true },
             selectedListId = selected,
+            onRecipes = { showRecipes = true },
         )
+    }
+    val recipesScreen: @Composable (String?) -> Unit = { selected ->
+        RecipesScreen(
+            data = data,
+            store = store,
+            onBack = {
+                showRecipes = false
+                openRecipeId = null
+            },
+            onOpen = { openRecipeId = it },
+            onNew = { editingRecipeId = NEW_RECIPE },
+            selectedId = selected,
+            serverNote = if (session != null && !recipesOnServer) {
+                "Your Larder server needs an update before recipes can be shared with your household. " +
+                    "Until then they're kept on this phone, and they'll go up once it's updated."
+            } else null,
+        )
+    }
+    val recipeScreen: @Composable (ca.phantomnomad.larderlists.data.Recipe) -> Unit = { recipe ->
+        key(recipe.id) {
+            RecipeScreen(
+                data = data,
+                store = store,
+                recipe = recipe,
+                onBack = { openRecipeId = null },
+                onEdit = { editingRecipeId = recipe.id },
+            )
+        }
     }
 
     when {
@@ -245,6 +288,46 @@ fun LarderApp(store: LarderStore, engine: SyncEngine, dealsStore: DealsStore) {
                 onlyStore = dealsPickedStore,
                 onStoreChange = { dealsPickedStore = it },
             )
+        }
+
+        editingRecipeId != null -> {
+            BackHandler { editingRecipeId = null }
+            val existing = editingRecipeId.takeIf { it != NEW_RECIPE }?.let { id -> data.recipes.find { it.id == id } }
+            key(editingRecipeId) {
+                RecipeEditScreen(
+                    data = data,
+                    store = store,
+                    existing = existing,
+                    onDone = { editingRecipeId = null },
+                    onSaved = { id ->
+                        editingRecipeId = null
+                        openRecipeId = id
+                    },
+                )
+            }
+        }
+
+        showRecipes && wide -> {
+            BackHandler {
+                if (openRecipe != null) openRecipeId = null else showRecipes = false
+            }
+            Row(Modifier.fillMaxSize()) {
+                Box(Modifier.width(ListsPaneWidth).fillMaxHeight()) { recipesScreen(openRecipe?.id) }
+                VerticalDivider()
+                Box(Modifier.weight(1f).fillMaxHeight()) {
+                    if (openRecipe != null) recipeScreen(openRecipe) else NoRecipeOpenPane()
+                }
+            }
+        }
+
+        showRecipes && openRecipe != null -> {
+            BackHandler { openRecipeId = null }
+            recipeScreen(openRecipe)
+        }
+
+        showRecipes -> {
+            BackHandler { showRecipes = false }
+            recipesScreen(null)
         }
 
         showRemembered -> {

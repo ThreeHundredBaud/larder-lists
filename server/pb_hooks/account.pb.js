@@ -5,7 +5,7 @@
 
 // Deletes the signed-in user's account, after checking their password. Shared things survive:
 // a household they own passes to its longest-standing other member (or is deleted if nobody else
-// is in it), and their lists, aisles, item memory and products in households that carry on pass to
+// is in it), and their lists, aisles, item memory, products and recipes in households that carry on pass to
 // that household's owner. Everything else of theirs goes with the account.
 routerAdd("POST", "/api/larder/delete-account", (e) => {
   const body = e.requestInfo().body || {};
@@ -42,7 +42,7 @@ routerAdd("POST", "/api/larder/delete-account", (e) => {
       const h = tx.findRecordById("households", m.getString("household"));
       const owner = h.getString("owner");
       if (owner === user.id) continue; // nobody else in it: it goes
-      for (const collection of ["lists", "categories", "item_memory", "products"]) {
+      for (const collection of ["lists", "categories", "item_memory", "products", "recipes"]) {
         let records = [];
         try {
           records = tx.findRecordsByFilter(collection, "household = {:h} && owner = {:u}", "", 0, 0, { h: h.id, u: user.id });
