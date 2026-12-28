@@ -84,11 +84,4 @@ routerAdd("GET", "/privacy", (e) => {
     .split("{{CONTACT}}").join(contact ? `<a href="mailto:${contact}">${contact}</a>` : "the person who runs this server"));
 });
 
-routerAdd("GET", "/{$}", (e) => {
-  const contact = ($os.getenv("LARDER_CONTACT") || "").trim().replace(/[^A-Za-z0-9.@+_-]/g, "");
-  // Only letters, digits, dots, dashes and a port: the address comes from the request.
-  const host = String(e.request.host || "").replace(/[^A-Za-z0-9.:-]/g, "") || "this server";
-  const text = toString($os.readFile(`${__hooks}/pages/index.html`));
-  return e.html(200, text.split("{{SERVER}}").join(host)
-    .split("{{CONTACT}}").join(contact ? `<a href="mailto:${contact}">${contact}</a>` : "the person who runs this server"));
-});
+// The front page ("/") is the web app, in pb_public.
