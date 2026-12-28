@@ -44,8 +44,16 @@ data class Section(val title: String?, val categoryId: String?, val items: List<
  * Uncategorized items (or ones whose category was deleted) come first so they get noticed and filed.
  * Empty categories are left out.
  */
-fun buildSections(topLevel: List<Item>, categories: List<Category>, grouped: Boolean): List<Section> {
-    val sorted = topLevel.sortedBy { it.sortOrder }
+fun buildSections(
+    topLevel: List<Item>,
+    categories: List<Category>,
+    grouped: Boolean,
+    /** A to Z by name (pantries and freezers), instead of the order they were added. */
+    alphabetical: Boolean = false,
+): List<Section> {
+    val sorted = if (alphabetical) {
+        topLevel.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it: Item -> it.name.trim() }.thenBy { it.sortOrder })
+    } else topLevel.sortedBy { it.sortOrder }
     if (!grouped) return if (sorted.isEmpty()) emptyList() else listOf(Section(null, null, sorted))
 
     val known = categories.associateBy { it.id }

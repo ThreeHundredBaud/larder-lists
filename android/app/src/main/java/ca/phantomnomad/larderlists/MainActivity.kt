@@ -233,6 +233,9 @@ fun LarderApp(
     var editingRecipeId by rememberSaveable { mutableStateOf<String?>(null) }
     val recipesOnServer by engine.recipesOnServer.collectAsState()
     val canRead by engine.recipeRead.collectAsState()
+    val canSuggest by engine.mealIdeas.collectAsState()
+    var showMealIdeas by rememberSaveable { mutableStateOf(false) }
+    val mealIdeasState = remember { ca.phantomnomad.larderlists.ui.MealIdeasState() }
     // "Fill in with Claude": open, and what it should start with (something shared in).
     var showReader by remember { mutableStateOf(false) }
     var readerInput by remember { mutableStateOf<SharedRecipe?>(null) }
@@ -292,6 +295,7 @@ fun LarderApp(
             selectedListId = selected,
             onRecipes = { showRecipes = true },
             defaultHouseholdId = defaultHousehold,
+            onMealIdeas = if (canSuggest && session != null) ({ showMealIdeas = true }) else null,
         )
     }
     val recipesScreen: @Composable (String?) -> Unit = { selected ->
@@ -398,10 +402,29 @@ fun LarderApp(
                     onSaved = { id ->
                         editingRecipeId = null
                         recipeDraft = null
+                        // A meal idea saved as a recipe: show it with the other recipes.
+                        showMealIdeas = false
+                        showRecipes = true
                         openRecipeId = id
                     },
                 )
             }
+        }
+
+        showMealIdeas -> {
+            BackHandler { showMealIdeas = false }
+            ca.phantomnomad.larderlists.ui.MealIdeasScreen(
+                data = data,
+                store = store,
+                engine = engine,
+                state = mealIdeasState,
+                defaultHouseholdId = defaultHousehold,
+                onBack = { showMealIdeas = false },
+                onSaveRecipe = { recipe ->
+                    recipeDraft = recipe to null
+                    editingRecipeId = NEW_RECIPE
+                },
+            )
         }
 
         showReader -> {

@@ -579,7 +579,7 @@ private fun SectionHeading(text: String) {
 
 /** Picks the list to add a recipe's ingredients to: grocery and general lists, groceries first. */
 @Composable
-private fun AddToListDialog(
+internal fun AddToListDialog(
     data: LarderData,
     recipe: Recipe,
     defaultHouseholdId: String?,

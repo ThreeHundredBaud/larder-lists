@@ -48,7 +48,8 @@ function listCards(selectedId) {
   return [
     shopping.length && onHand.length ? h("h3", { class: "group" }, "Lists") : null,
     shopping.map((l) => listCard(l, l.id === selectedId)),
-    onHand.length ? h("h3", { class: "group" }, "On hand") : null,
+    onHand.length ? h("div", { class: "group-row" }, h("h3", { class: "group" }, "On hand"),
+      store.features.mealIdeas ? h("a", { href: "#/meal-ideas", class: "small" }, "🍳 Meal ideas") : null) : null,
     onHand.map((l) => listCard(l, l.id === selectedId)),
   ];
 }

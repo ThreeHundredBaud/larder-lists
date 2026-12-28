@@ -9,7 +9,7 @@ import {
 import { recipePhoto, pageForReading, blobToBase64, previewUrl } from "./images.js";
 import { typeEmoji } from "./lists.js";
 
-const DRAFT_KEY = "larder.recipeDraft";
+export const DRAFT_KEY = "larder.recipeDraft";
 const DEFAULT_EMOJI = "🍲";
 const MAX_PAGES = 8;
 const MAX_PDF_BYTES = 7 * 1024 * 1024;
@@ -69,6 +69,7 @@ export function recipesPage() {
     h("div", { class: "page-head" },
       h("h1", null, "Recipes"),
       h("div", { class: "head-actions" },
+        store.features.mealIdeas ? h("a", { class: "button", href: "#/meal-ideas" }, "🍳 Meal ideas") : null,
         canRead() ? h("a", { class: "button", href: "#/recipes/read" }, "✨ Fill in with Claude") : null,
         h("a", { class: "button primary", href: "#/recipes/new" }, "+ New recipe"))),
     note,
@@ -212,7 +213,7 @@ async function remove(r) {
   }
 }
 
-async function addToList(r, ingredients) {
+export async function addToList(r, ingredients) {
   const lists = allLists().filter((l) => l.type === "grocery" || l.type === "general")
     .sort((a, b) => (a.type === "grocery" ? 0 : 1) - (b.type === "grocery" ? 0 : 1));
   if (!lists.length) return toast("Make a grocery list first, then come back to add these.");

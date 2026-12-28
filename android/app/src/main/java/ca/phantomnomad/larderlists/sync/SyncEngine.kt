@@ -13,6 +13,7 @@ import ca.phantomnomad.larderlists.data.LarderStore
 import ca.phantomnomad.larderlists.data.defaultHouseholdFor
 import ca.phantomnomad.larderlists.data.Ids
 import ca.phantomnomad.larderlists.data.Ingredient
+import ca.phantomnomad.larderlists.data.MealIdea
 import ca.phantomnomad.larderlists.data.Recipe
 import ca.phantomnomad.larderlists.data.OpKind
 import ca.phantomnomad.larderlists.data.PendingOp
@@ -80,6 +81,10 @@ class SyncEngine private constructor(
     private val _recipeRead = MutableStateFlow(false)
     /** True when the server can have Claude read a recipe into the recipe form. */
     val recipeRead: StateFlow<Boolean> = _recipeRead.asStateFlow()
+
+    private val _mealIdeas = MutableStateFlow(false)
+    /** True when the server can suggest meals from what's on hand. */
+    val mealIdeas: StateFlow<Boolean> = _mealIdeas.asStateFlow()
 
     private val _recipesOnServer = MutableStateFlow(false)
     /**
@@ -517,6 +522,7 @@ class SyncEngine private constructor(
         val features = runCatching { pb.features() }.getOrNull() ?: return
         _recipeImport.value = features.optBoolean("recipeImport", false)
         _recipeRead.value = features.optBoolean("recipeRead", false)
+        _mealIdeas.value = features.optBoolean("mealIdeas", false)
         val recipesBefore = _recipesOnServer.value
         _recipesOnServer.value = features.optBoolean("recipes", false)
         // The server was just updated: listen for recipe changes too.
@@ -664,6 +670,46 @@ class SyncEngine private constructor(
             )
         }.filter { it.title.isNotEmpty() || it.ingredients.isNotEmpty() }
         ReadRecipes(recipes, reply.optString("imageUrl"))
+    }
+
+    /**
+     * Asks Claude for [meal] ideas ("dinner", "lunch", "breakfast") taking [time] ("fast", "30",
+     * "long"), from [items] on hand (name, quantity, which inventory). [avoid]: titles already shown.
+     */
+    suspend fun mealIdeas(
+        items: List<Triple<String, String, String>>,
+        meal: String,
+        time: String,
+        avoid: List<String> = emptyList(),
+    ): List<MealIdea> = withContext(Dispatchers.IO) {
+        val (pb, _) = requireSignedIn()
+        val body = JSONObject()
+            .put("items", JSONArray().apply {
+                items.forEach { (name, quantity, where) -> put(JSONObject().put("name", name).put("quantity", quantity).put("where", where)) }
+            })
+            .put("meal", meal)
+            .put("time", time)
+            .put("avoid", JSONArray(avoid))
+        val found = pb.mealIdeas(body).optJSONArray("ideas") ?: JSONArray()
+        fun strings(a: JSONArray?) = (0 until (a?.length() ?: 0)).map { a!!.optString(it).trim() }.filter { it.isNotEmpty() }
+        (0 until found.length()).mapNotNull { i ->
+            val o = found.optJSONObject(i) ?: return@mapNotNull null
+            val ingredients = o.optJSONArray("ingredients") ?: JSONArray()
+            MealIdea(
+                title = o.optString("title").trim(),
+                emoji = o.optString("emoji").trim(),
+                summary = o.optString("summary").trim(),
+                totalTime = o.optString("total_time").trim(),
+                servings = o.optString("servings").trim(),
+                uses = strings(o.optJSONArray("uses")),
+                alsoNeed = strings(o.optJSONArray("also_need")),
+                ingredients = (0 until ingredients.length()).mapNotNull { j ->
+                    ingredients.optJSONObject(j)?.let { Ingredient(it.optString("name").trim(), it.optString("quantity").trim(), it.optString("note").trim()) }
+                }.filter { it.name.isNotEmpty() },
+                steps = strings(o.optJSONArray("steps")),
+                tags = strings(o.optJSONArray("tags")),
+            )
+        }.filter { it.title.isNotEmpty() }
     }
 
     /** Downloads a recipe page's photo into [dest]. False if it couldn't be had. */

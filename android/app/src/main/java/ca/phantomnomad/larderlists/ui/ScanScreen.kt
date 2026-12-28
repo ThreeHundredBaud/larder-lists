@@ -11,6 +11,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
@@ -88,6 +89,8 @@ import ca.phantomnomad.larderlists.domain.Emoji
 import ca.phantomnomad.larderlists.domain.ScanMatching
 import ca.phantomnomad.larderlists.domain.nameKey
 import ca.phantomnomad.larderlists.domain.NameLanguage
+import ca.phantomnomad.larderlists.domain.Plu
+import ca.phantomnomad.larderlists.sync.FoundProduct
 import ca.phantomnomad.larderlists.domain.ScanAlerts
 import ca.phantomnomad.larderlists.sync.Lookup
 import ca.phantomnomad.larderlists.sync.OpenFoodFacts
@@ -127,12 +130,23 @@ private data class Pending(
     val suggestion: String? = null,
     /** The language its name is in ("French"), when known. */
     val languageName: String? = null,
+    /** A note for the item, like a produce code's variety ("Yellow (includes Cavendish)"). */
+    val note: String = "",
 )
 
 /** A question the scan flow is waiting on: a name for an unknown barcode, or a price. */
 private sealed interface Ask {
-    /** [failed]: it couldn't be looked up (no connection), rather than not being in the database. */
-    data class Name(val code: String, val answer: CompletableDeferred<String?>, val failed: Boolean = false) : Ask
+    /**
+     * [failed]: it couldn't be looked up (no connection), rather than not being in the database.
+     * [produce]: it's a produce code; [storeCode] when the store decides what it means.
+     */
+    data class Name(
+        val code: String,
+        val answer: CompletableDeferred<String?>,
+        val failed: Boolean = false,
+        val produce: Boolean = false,
+        val storeCode: Boolean = false,
+    ) : Ask
     data class Price(val name: String, val lastPrice: String?, val answer: CompletableDeferred<Long?>) : Ask
 }
 
@@ -212,8 +226,9 @@ fun ScanScreen(store: LarderStore, data: LarderData, list: ShoppingList, onBack:
         var name = known.firstOrNull()?.name
         if (item == null) {
             status = "Looking up $code…"
-            val found = OpenFoodFacts.lookup(code, AppSettings.get(context).productLanguage.value)
-            name = name ?: found?.name
+            val pluName = if (Plu.looksLikePlu(code)) Plu.lookup(context, code)?.name?.takeIf { it.isNotBlank() } else null
+            val found = if (pluName == null && !Plu.looksLikePlu(code)) OpenFoodFacts.lookup(code, AppSettings.get(context).productLanguage.value) else null
+            name = name ?: pluName ?: found?.name
             item = name?.let { n -> inList.find { nameKey(it.name) == nameKey(n) } ?: ScanMatching.findOnList(inList, list.id, listOf(n)) }
         }
         nextId += 1
@@ -248,10 +263,18 @@ fun ScanScreen(store: LarderStore, data: LarderData, list: ShoppingList, onBack:
         val inScope = d.products.filter { it.householdId == list.householdId }
         val known = inScope.filter { it.code == code }.maxByOrNull { it.lastPriceAt ?: 0L }
 
-        // 1. What is it? Our own memory first, then Open Food Facts, then ask.
+        // 1. What is it? Our own memory first, then the produce code list or Open Food Facts, then ask.
         status = "Looking up $code…"
         val language = AppSettings.get(context).productLanguage.value
-        val lookup = if (known == null) OpenFoodFacts.find(code, language) else null
+        val produce = Plu.looksLikePlu(code)
+        val plu = if (known == null && produce) Plu.lookup(context, code) else null
+        val lookup = when {
+            known != null -> null
+            produce -> if (plu != null && plu.name.isNotBlank()) {
+                Lookup.Found(FoundProduct(name = plu.name + if (plu.organic) " (organic)" else "", brand = "", categories = listOf("en:fruits-and-vegetables")))
+            } else Lookup.NotFound
+            else -> OpenFoodFacts.find(code, language)
+        }
         val found = (lookup as? Lookup.Found)?.product
         val looked = (known?.name ?: found?.name)?.trim().orEmpty()
         val otherLanguage = found != null && !found.inYourLanguage
@@ -266,7 +289,7 @@ fun ScanScreen(store: LarderStore, data: LarderData, list: ShoppingList, onBack:
         }
         val name: String = if (looked.isNotEmpty()) looked else {
             val answer = CompletableDeferred<String?>()
-            ask = Ask.Name(code, answer, failed = lookup == Lookup.Failed)
+            ask = Ask.Name(code, answer, failed = lookup == Lookup.Failed, produce = produce, storeCode = plu?.retailerAssigned == true)
             val typed = answer.await()?.trim().orEmpty()
             ask = null
             if (typed.isEmpty()) {
@@ -306,12 +329,14 @@ fun ScanScreen(store: LarderStore, data: LarderData, list: ShoppingList, onBack:
             ?: known?.categoryId?.takeIf { id -> aisles.any { it.id == id } }
             ?: firstAisle(Emoji.suggestAisleNames(name))
             ?: fromCategories?.let { firstAisle(it.aisles) }
+            ?: if (produce) firstAisle(listOf("Produce", "Fruits & vegetables", "Fruit and vegetables")) else null
         nextId += 1
         pending.add(
             0,
             Pending(
                 nextId, code, name, icon, aisle, price, matchId = matchId,
                 otherLanguage = otherLanguage, suggestion = found?.suggestion, languageName = found?.nameLanguage,
+                note = plu?.note.orEmpty(),
             ),
         )
         status = if (otherLanguage) "Scanned $name, which isn't in your language. Tap it to rename it, or scan the next one."
@@ -344,7 +369,9 @@ fun ScanScreen(store: LarderStore, data: LarderData, list: ShoppingList, onBack:
     // The screen listens for that whenever no box is open for typing.
     val keys = remember { StringBuilder() }
     val focus = remember { FocusRequester() }
-    val typingBoxOpen = ask != null || editing != null || confirmLeave
+    // Typing in the produce-code box counts too: some phone keyboards send digits as key presses.
+    var codeBoxFocused by remember { mutableStateOf(false) }
+    val typingBoxOpen = ask != null || editing != null || confirmLeave || codeBoxFocused
     LaunchedEffect(typingBoxOpen) {
         if (!typingBoxOpen) runCatching { focus.requestFocus() }
     }
@@ -354,8 +381,8 @@ fun ScanScreen(store: LarderStore, data: LarderData, list: ShoppingList, onBack:
             Key.Enter, Key.NumPadEnter, Key.Tab -> {
                 val code = keys.toString()
                 keys.setLength(0)
-                // UPC-E is 6-8 digits, EAN-13 is 13, ITF-14 is 14.
-                if (code.length in 6..14) scanned(code)
+                // Produce codes are 4-5 digits; UPC-E is 6-8, EAN-13 is 13, ITF-14 is 14.
+                if (code.length in 4..14) scanned(code)
                 true
             }
             else -> {
@@ -376,12 +403,13 @@ fun ScanScreen(store: LarderStore, data: LarderData, list: ShoppingList, onBack:
         for (p in pending.reversed()) {
             when {
                 p.takeOut -> p.matchId?.let { id -> repeat(p.count) { store.takeOne(id) } }
-                list.isInventory -> repeat(p.count) { store.stockAdd(list.id, p.name, p.code, p.icon, p.aisleId) }
+                list.isInventory -> repeat(p.count) { store.stockAdd(list.id, p.name, p.code, p.icon, p.aisleId, note = p.note) }
                 p.matchId != null && !p.separate && store.data.value.items.any { it.id == p.matchId } ->
                     store.scanTick(list.id, p.matchId, p.code, p.priceCents)
                 else -> store.scanAdd(
                     list.id, p.name, p.code, p.icon, p.aisleId, p.priceCents,
                     quantity = if (p.count > 1) p.count.toString() else "",
+                    note = p.note,
                 )
             }
         }
@@ -464,6 +492,8 @@ fun ScanScreen(store: LarderStore, data: LarderData, list: ShoppingList, onBack:
                     FilterChip(selected = scanOut, onClick = { scanOut = true }, label = { Text("− Scan out (used up)") })
                 }
             }
+            // For produce stickers (4011 for bananas), and barcodes that won't scan.
+            CodeEntry(onCode = { scanned(it) }, onFocused = { codeBoxFocused = it })
             Text(
                 status,
                 style = MaterialTheme.typography.bodyMedium,
@@ -786,8 +816,12 @@ private fun NameForBarcodeDialog(ask: Ask.Name) {
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    if (ask.failed) "Barcode ${ask.code} couldn't be looked up (no connection?). Name it now, or skip it and scan it again later."
-                    else "Barcode ${ask.code} isn't in the product database yet. Name it once and your household's phones will know it next time.",
+                    when {
+                        ask.storeCode -> "Produce code ${ask.code} is one your store assigns itself, so it can mean different things in different stores. Name it once and your household's phones will know it next time."
+                        ask.produce -> "Produce code ${ask.code} isn't in the list of produce codes. Name it once and your household's phones will know it next time."
+                        ask.failed -> "Barcode ${ask.code} couldn't be looked up (no connection?). Name it now, or skip it and scan it again later."
+                        else -> "Barcode ${ask.code} isn't in the product database yet. Name it once and your household's phones will know it next time."
+                    },
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 OutlinedTextField(
@@ -839,5 +873,33 @@ private fun PriceDialog(ask: Ask.Price) {
             }) { Text("Save") }
         },
         dismissButton = { TextButton(onClick = { ask.answer.complete(null) }) { Text("No price") } },
+    )
+}
+
+/** A box to type a produce code (the number on a fruit or vegetable sticker) or a barcode's digits. */
+@Composable
+private fun CodeEntry(onCode: (String) -> Unit, onFocused: (Boolean) -> Unit) {
+    var text by remember { mutableStateOf("") }
+    val submit = {
+        val code = text.filter { it.isDigit() }
+        if (code.length in 4..14) {
+            onCode(code)
+            text = ""
+        }
+    }
+    OutlinedTextField(
+        value = text,
+        onValueChange = { v -> text = v.filter { it.isDigit() }.take(14) },
+        placeholder = { Text("Type a produce code (like 4011) or barcode") },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = androidx.compose.ui.text.input.ImeAction.Done),
+        keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { submit() }),
+        trailingIcon = {
+            TextButton(onClick = { submit() }, enabled = text.length >= 4) { Text("Add") }
+        },
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 16.dp, end = 16.dp, top = 10.dp)
+            .onFocusChanged { onFocused(it.isFocused) },
     )
 }

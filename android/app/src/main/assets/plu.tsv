@@ -1,0 +1,1548 @@
+# IFPS PLU codes (ifpsglobal.com): code, name, variety/size, category, retailer assigned
+3000	Apples	Alkmene	Fruits	0
+3001	Apples	Aurora/Southern Rose, small	Fruits	0
+3002	Apples	Cantared	Fruits	0
+3003	Apples	D'Estivale	Fruits	0
+3004	Apples	Discovery	Fruits	0
+3005	Apples	Golden Delicious Blush	Fruits	0
+3006	Apples	Ingrid Marie	Fruits	0
+3007	Apples	Lochbuie	Fruits	0
+3008	Apples	Rubinette	Fruits	0
+3009	Apples	Russet	Fruits	0
+3010	Apples	Cripps Red, small	Fruits	0
+3011	Apples	Worcester	Fruits	0
+3012	Pears	Abate Fetel	Fruits	0
+3013	Pears	Beurre Hardy	Fruits	0
+3014	Pears	Bon Rouge	Fruits	0
+3015	Pears	Clara Friis	Fruits	0
+3016	Pears	Concorde	Fruits	0
+3017	Pears	Conference	Fruits	0
+3018	Pears	Durondeau	Fruits	0
+3019	Pears	Flamingo	Fruits	0
+3020	Pears	General Leclerc	Fruits	0
+3021	Pears	Guyot	Fruits	0
+3022	Pears	Josephine	Fruits	0
+3023	Pears	Passe Crassane, small	Fruits	0
+3024	Pears	Rocha	Fruits	0
+3025	Pears	Rosemarie	Fruits	0
+3026	Pears	Triumph de Vienne	Fruits	0
+3027	Oranges	Shamouti	Fruits	0
+3028	Oranges	Delta Seedless, small	Fruits	0
+3029	Tangerines	Satsuma	Fruits	0
+3030	Tangerines	Nova (includes Clemenvilla, Suntina)	Fruits	0
+3031	Tangerines	Jamaican Tangor (includes Ortanique, Mandor, Mandora, Tambor, Topaz, Ortanline)	Fruits	0
+3032	Tangerines	Ellendale	Fruits	0
+3033	Melon	Charentais, small	Fruits	0
+3034	Melon	Charentais, large	Fruits	0
+3035	Nectarine	White Flesh, Tree Ripened, Ready-to-eat, large	Fruits	0
+3036	Oranges	Midknight, small	Fruits	0
+3037	Pineapple	Queen	Fruits	0
+3038	Passion fruit	Granadilla, Orange	Fruits	0
+3039	Physalis		Fruits	0
+3040	Pitahaya	Red (skin color)	Fruits	0
+3041	Rambutan		Fruits	0
+3042	Mangosteen		Fruits	0
+3043	Grapes	Italia, Seeded	Fruits	0
+3044	Apricots	Black Velvet	Fruits	0
+3045	Dates	Fresh, On Branch	Fruits	0
+3046	Dates	Fresh, Frozen	Fruits	0
+3047	Dates	Medjool	Fruits	0
+3048	Beans	Helda/Flat	Vegetables	0
+3049	Beans	Fine	Vegetables	0
+3050	Cabbage	Dutch White/Winter White	Vegetables	0
+3051	Cabbage	Spring Cabbage/Spring Greens	Vegetables	0
+3052	Garlic	String	Vegetables	0
+3053	Parsnip	Baby	Vegetables	0
+3054	Peppers	Elongated (Clovis Red/Lamuyo Red)	Vegetables	0
+3055	Peppers	Elongated (Clovis Green/Lamuyo Green)	Vegetables	0
+3056	Peppers	Elongated (Clovis Yellow/Lamuyo Yellow)	Vegetables	0
+3057	Peppers	Elongated (Clovis Orange/Lamuyo Orange)	Vegetables	0
+3058	Peppers	Elongated (Clovis White/Lamuyo White)	Vegetables	0
+3059	Squash	Crown Prince	Vegetables	0
+3060	Squash	Vegetable Marrow	Vegetables	0
+3061	Tomatoes	Beef/Beefsteak	Vegetables	0
+3062	Bay leaves		Herbs	0
+3063	Fennel leaves		Herbs	0
+3064	Aloe vera leaves		Herbs	0
+3065	Apples	Cameo, small	Fruits	0
+3066	Apples	Cameo, large	Fruits	0
+3067	Apples	Swiss Gourmet, small	Fruits	0
+3068	Apples	Swiss Gourmet, large	Fruits	0
+3069	Apples	Gravenstein, Red, small	Fruits	0
+3070	Apples	Gravenstein, Red, large	Fruits	0
+3071	Apples	Granny Smith, Red	Fruits	0
+3072	Apples	Lady	Fruits	0
+3073	Apples	Macoun	Fruits	0
+3074	Apples	Greening (RI)	Fruits	0
+3075	Apples	Baldwin	Fruits	0
+3076	Apples	Melrose	Fruits	0
+3077	Apples	Northern Spy	Fruits	0
+3078	Apples	Liberty	Fruits	0
+3079	Asparagus	Purple	Vegetables	0
+3080	Avocados	Pinkerton	Fruits	0
+3081	Berries	Saskatoon	Fruits	0
+3082	Broccoli	Crowns	Vegetables	0
+3083	Brussels sprouts	Stalk	Vegetables	0
+3084	Chervil		Herbs	0
+3085	Corn	Indian, Decorative, large	Vegetables	0
+3086	Corn	Indian. Decorative, mini	Vegetables	0
+3087	Corn	Indian, Strawberry	Vegetables	0
+3088	Currants	Red	Fruits	0
+3089	Eggplant	Chinese	Vegetables	0
+3090	Eggplant	Thai	Vegetables	0
+3091	Gobo root		Vegetables	0
+3092	Grapefruit	OroBlanco/Sweetie	Fruits	0
+3093	Grapes		Fruits	1
+3094	Grapes		Fruits	1
+3095	Kale	Multicolor	Vegetables	0
+3096	Kohlrabi	Purple/Red/All Other Colors	Vegetables	0
+3097	Lettuce	Romaine, Red	Vegetables	0
+3098	Lettuce	Boston, Red	Vegetables	0
+3099	Lotus root		Vegetables	0
+3100	Melon	Gold Honeydew	Fruits	0
+3101	Melon	Piel de Sapo	Fruits	0
+3102	Mushrooms	Morel	Vegetables	0
+3103	Mushrooms	Enoki	Vegetables	0
+3104	Apples	RoHo 3615	Fruits	0
+3105	Cashews		Nuts	0
+3106	Macadamia		Nuts	0
+3107	Oranges	Navel, medium	Fruits	0
+3108	Oranges	Valencia, medium	Fruits	0
+3109	Oranges	Seville (Marmalade type)	Fruits	0
+3110	Oranges	Navel, Cara Cara (Red)	Fruits	0
+3111	Papaya	Red-Fleshed (Solo Sunrise)	Fruits	0
+3112	Papaya	Meridol	Fruits	0
+3113	Peaches	Flat White Flesh (Saturn type)	Fruits	0
+3114	Mango	Green, extra large	Fruits	0
+3115	Peaches	Flat Yellow Flesh	Fruits	0
+3116	Peaches	Yellow Flesh (Tree Ripened/Ready-to-eat), small	Fruits	0
+3117	Peaches	Yellow Flesh (Tree Ripened/Ready-to-eat), large	Fruits	0
+3118	Pears	Starkrimson	Fruits	0
+3119	Peppers	Bell, Greenhouse - Green, small	Vegetables	0
+3120	Peppers	Bell, Greenhouse - Green, large	Vegetables	0
+3121	Peppers	Bell, Greenhouse - Orange	Vegetables	0
+3122	Peppers	Bell, Greenhouse - White	Vegetables	0
+3123	Peppers	Bell, Greenhouse - Brown	Vegetables	0
+3124	Peppers	Bell, Greenhouse - Purple	Vegetables	0
+3125	Peppers	Habanero	Vegetables	0
+3126	Plumcot		Fruits	1
+3127	Pomegranate	medium	Fruits	0
+3128	Potato	Purple	Vegetables	0
+3129	Grapefruit	Pummelo - Red	Fruits	0
+3130	Pumpkin	Jumbo	Vegetables	0
+3131	Pumpkin	Decorative (Painted)	Vegetables	0
+3132	Pumpkin	White	Vegetables	0
+3133	Pumpkin	White - Mini	Vegetables	0
+3134	Pumpkin	Pie Pumpkin	Vegetables	0
+3135	Gourd	Ornamental	Vegetables	0
+3136	Sapodillo		Fruits	0
+3137	Sapote	White	Fruits	0
+3138	Sapote	Black	Fruits	0
+3139	Savory		Herbs	0
+3140	Squash	Cucuzza	Vegetables	0
+3141	Squash	Opo	Vegetables	0
+3142	Squash	Carnival	Vegetables	0
+3143	Squash	Acorn - baby	Vegetables	0
+3144	Tangerines	Fall Glo	Fruits	0
+3145	Tomatoes	Plum/Italian/Saladette/Roma (Yellow)	Vegetables	0
+3146	Tomatoes	Cherry - Red, On the Vine	Vegetables	0
+3147	Tomatoes	Cherry - Yellow, On the Vine	Vegetables	0
+3148	Tomatoes	Regular - Yelllow, On the Vine (Truss)	Vegetables	0
+3149	Tomatoes	Regular - Orange, On the Vine	Vegetables	0
+3150	Tomatoes	Cocktail/Intermediate - Red	Vegetables	0
+3151	Tomatoes	Vine Ripe, Regular - Red, large	Vegetables	0
+3152	Grapefruit	Melogold	Fruits	0
+3153	Oranges	Delta Seedless, medium	Fruits	0
+3154	Oranges	Delta Seedless, large	Fruits	0
+3155	Oranges	Midknight, medium	Fruits	0
+3156	Oranges	Midknight, large	Fruits	0
+3157	Grapefruit	White, extra large	Fruits	0
+3158	Grapefruit	White, extra large	Fruits	0
+3159	Grapefruit	White, extra large	Fruits	0
+3160	Gai lan	Synonymous with Chinese Broccoli	Vegetables	0
+3161	Gai choy	Baby - Chinese or Indian Mustard	Vegetables	0
+3162	Ong choy	Synonymous with Water Spinach	Vegetables	0
+3163	Bok choy	Shanghai	Vegetables	0
+3164	Yu choy		Vegetables	0
+3165	Radicchio	Treviso	Vegetables	0
+3166	Cabbage	Tuscan	Vegetables	0
+3167	Frisee		Vegetables	0
+3168	Radicchio	Castlefranco	Vegetables	0
+3169	Lettuce	Catalogna	Vegetables	0
+3170			Retailer Assigned Numbers	1
+3171			Retailer Assigned Numbers	1
+3172			Retailer Assigned Numbers	1
+3173			Retailer Assigned Numbers	1
+3174			Retailer Assigned Numbers	1
+3175			Retailer Assigned Numbers	1
+3176			Retailer Assigned Numbers	1
+3177			Retailer Assigned Numbers	1
+3178			Retailer Assigned Numbers	1
+3179			Retailer Assigned Numbers	1
+3180			Retailer Assigned Numbers	1
+3181			Retailer Assigned Numbers	1
+3182			Retailer Assigned Numbers	1
+3183			Retailer Assigned Numbers	1
+3184			Retailer Assigned Numbers	1
+3185			Retailer Assigned Numbers	1
+3186			Retailer Assigned Numbers	1
+3187			Retailer Assigned Numbers	1
+3188			Retailer Assigned Numbers	1
+3189			Retailer Assigned Numbers	1
+3190			Retailer Assigned Numbers	1
+3191			Retailer Assigned Numbers	1
+3192			Retailer Assigned Numbers	1
+3193			Retailer Assigned Numbers	1
+3194			Retailer Assigned Numbers	1
+3195			Retailer Assigned Numbers	1
+3196			Retailer Assigned Numbers	1
+3197			Retailer Assigned Numbers	1
+3198			Retailer Assigned Numbers	1
+3199			Retailer Assigned Numbers	1
+3200			Retailer Assigned Numbers	1
+3201			Retailer Assigned Numbers	1
+3202			Retailer Assigned Numbers	1
+3203			Retailer Assigned Numbers	1
+3204			Retailer Assigned Numbers	1
+3205			Retailer Assigned Numbers	1
+3206			Retailer Assigned Numbers	1
+3207			Retailer Assigned Numbers	1
+3208			Retailer Assigned Numbers	1
+3209			Retailer Assigned Numbers	1
+3210			Retailer Assigned Numbers	1
+3211			Retailer Assigned Numbers	1
+3212			Retailer Assigned Numbers	1
+3213			Retailer Assigned Numbers	1
+3214			Retailer Assigned Numbers	1
+3215			Retailer Assigned Numbers	1
+3216			Retailer Assigned Numbers	1
+3217			Retailer Assigned Numbers	1
+3218			Retailer Assigned Numbers	1
+3219			Retailer Assigned Numbers	1
+3220			Retailer Assigned Numbers	1
+3221			Retailer Assigned Numbers	1
+3222			Retailer Assigned Numbers	1
+3223			Retailer Assigned Numbers	1
+3224			Retailer Assigned Numbers	1
+3225			Retailer Assigned Numbers	1
+3226			Retailer Assigned Numbers	1
+3227			Retailer Assigned Numbers	1
+3228			Retailer Assigned Numbers	1
+3229			Retailer Assigned Numbers	1
+3230			Retailer Assigned Numbers	1
+3231			Retailer Assigned Numbers	1
+3232			Retailer Assigned Numbers	1
+3233			Retailer Assigned Numbers	1
+3234			Retailer Assigned Numbers	1
+3235			Retailer Assigned Numbers	1
+3236			Retailer Assigned Numbers	1
+3237			Retailer Assigned Numbers	1
+3238			Retailer Assigned Numbers	1
+3239			Retailer Assigned Numbers	1
+3240			Retailer Assigned Numbers	1
+3241			Retailer Assigned Numbers	1
+3242			Retailer Assigned Numbers	1
+3243			Retailer Assigned Numbers	1
+3244			Retailer Assigned Numbers	1
+3245			Retailer Assigned Numbers	1
+3246			Retailer Assigned Numbers	1
+3247			Retailer Assigned Numbers	1
+3248			Retailer Assigned Numbers	1
+3249			Retailer Assigned Numbers	1
+3250			Retailer Assigned Numbers	1
+3251			Retailer Assigned Numbers	1
+3252			Retailer Assigned Numbers	1
+3253			Retailer Assigned Numbers	1
+3254			Retailer Assigned Numbers	1
+3255			Retailer Assigned Numbers	1
+3256			Retailer Assigned Numbers	1
+3257			Retailer Assigned Numbers	1
+3258			Retailer Assigned Numbers	1
+3259			Retailer Assigned Numbers	1
+3260			Retailer Assigned Numbers	1
+3261			Retailer Assigned Numbers	1
+3262			Retailer Assigned Numbers	1
+3263			Retailer Assigned Numbers	1
+3264			Retailer Assigned Numbers	1
+3265			Retailer Assigned Numbers	1
+3266			Retailer Assigned Numbers	1
+3267			Retailer Assigned Numbers	1
+3268			Retailer Assigned Numbers	1
+3269			Retailer Assigned Numbers	1
+3270			Retailer Assigned Numbers	1
+3271	Apples	Virginia Gold	Fruits	0
+3272	Apples	Sommerfeld	Fruits	0
+3273	Beets	Golden	Vegetables	0
+3274	Prunes	Fresh	Fruits	0
+3275	Name	Yellow (nyAH-may)	Vegetables	0
+3276	Name	White (nyAH-may)	Vegetables	0
+3277	Broccoli	Baby	Vegetables	0
+3278	Plumcot		Fruits	0
+3279	Kiwifruit	Golden	Fruits	0
+3280	Kiwifruit	Regular, jumbo	Fruits	0
+3281	Melon	Watermelon - Orange, Seedless	Fruits	0
+3282	Tomatoes	Plum/Italian/Saladette/Roma on the vine - Red	Vegetables	0
+3283	Apples	Honeycrisp, large	Fruits	0
+3284	Apples	Red Delicious, extra large	Fruits	0
+3285	Apples	Golden Delicious, extra large	Fruits	0
+3286	Onions	Sweet red Italian - flat	Vegetables	0
+3287	Bananas	Hawaiian plantain	Fruits	0
+3288	Sweet potato		Vegetables	1
+3289	Melon	Sprite	Fruits	0
+3290	Apples	Aurora/Southern Rose, large	Fruits	0
+3291	Apples	Boskoop/Belle de Boskoop, small	Fruits	0
+3292	Apples	Boskoop/Belle de Boskoop, large	Fruits	0
+3293	Apples	Scifresh, small	Fruits	0
+3294	Apples	Scifresh, large	Fruits	0
+3295	Apples	Sciearly, small	Fruits	0
+3296	Apples	Sciearly, large	Fruits	0
+3297	Apples	Scired	Fruits	0
+3298	Apples	Redfield	Fruits	0
+3299	Apples	Sonya, small	Fruits	0
+3300	Apples	Sonya, large	Fruits	0
+3301	Apples	Cripps Red, large	Fruits	0
+3302	Apricots	Regular, large	Fruits	0
+3303	Babaco		Fruits	0
+3304	Berries	Loganberries	Fruits	0
+3305	Currants	Black	Fruits	0
+3306	Melon	Charentais, medium	Fruits	0
+3307	Melon	Charentais, extra large	Fruits	0
+3308	Melon	Watermelon - Orange, Seedless	Fruits	0
+3309	Oranges	Lima	Fruits	0
+3310	Oranges	Pera	Fruits	0
+3311	Passion fruit	Curuba/Banana	Fruits	0
+3312	Passion fruit	Granadilla - Yellow/Maracuja	Fruits	0
+3313	Peaches	White Flesh - Tree Ripened/ Ready-to-eat, small	Fruits	0
+3314	Peaches	White Flesh - Tree Ripened/ Ready-to-eat, large	Fruits	0
+3315	Apples	Scilate, small	Fruits	0
+3316	Pears	Carmen	Fruits	0
+3317	Pears	Angelys	Fruits	0
+3318	Pears	Passe Crassane, large	Fruits	0
+3319	Pitahaya	Yellow (skin color)	Fruits	0
+3320	Cauliflower	Romanesco/Broccoflower/Caulibroc	Vegetables	0
+3321	Celery root	With leaves attached	Vegetables	0
+3322	Choy sum		Vegetables	0
+3323	Choy sum	Baby	Vegetables	0
+3324	Escarole	Red	Vegetables	0
+3325	Lettuce	Lollo Bionda/Coral - Green	Vegetables	0
+3326	Lettuce	Lollo Rossa/Coral - Red	Vegetables	0
+3327	Lettuce	Mignonette (Compact red-tinged butterhead varieties)	Vegetables	0
+3328	Lettuce	Mixed small-leaf salad (eg Sucrine, Mesclun, Rocket/Arugula)	Vegetables	0
+3329	Lettuce	Oak Leaf - Green	Vegetables	0
+3330	Lettuce	Oak Leaf - Reg	Vegetables	0
+3331	Onions	Red Fresh - Bunch	Vegetables	0
+3332	Spinach	Baby	Vegetables	0
+3333	Sweet potato	Red/Orangy White Flesh, small	Vegetables	0
+3334	Sweet potato	Red/Orangy White Flesh, large	Vegetables	0
+3335	Tomatoes	Cocktail/Intermediate - Red/On the Vine (Truss)	Vegetables	0
+3336	Tomatoes	Cocktail/Intermediate - Red/Plum/Italian/Saladette/Roma/On the Vine (Truss)	Vegetables	0
+3337	Figs	(Dried Fruit)	Dried Fruits	0
+3338	Anise		Herbs	0
+3339	Apples	Belchard - Chantecler	Fruits	0
+3340	Apples	Bertanne/Golden Russet	Fruits	0
+3341	Apples	Charles Ross	Fruits	0
+3342	Apples	Delblush	Fruits	0
+3343	Apples	Dessert	Fruits	0
+3344	Apples	Gloster, small	Fruits	0
+3345	Apples	Gloster, large	Fruits	0
+3346	Apples	Holstein	Fruits	0
+3347	Apples	Laxtons Fortune	Fruits	0
+3348	Apples	Lord Lambourne	Fruits	0
+3349	Apples	Michaelmas Red	Fruits	0
+3350	Apples	Reine des Reinettes/King of the Pippins, small	Fruits	0
+3351	Apples	Reine des Reinettes/King of the Pippins, large	Fruits	0
+3352	Apples	Reinettes and Heritage varieties - (incl Canada blanc Reinette du Mans, Armorique/du Vigan/Calville	Fruits	0
+3353	Apples	St Edmunds Pippin	Fruits	0
+3354	Avocados	Ripe/Ready-to-Eat	Fruits	0
+3355	Berries	Strawberries - Nominal 500g/1 litre	Fruits	0
+3356	Berries	Strawberries - Nominal250g/1/2 litre	Fruits	0
+3357	Cherries	Regular/Red/Black, small	Fruits	0
+3358	Cherries	Regular/Red/Black, large	Fruits	0
+3359	Grapes	Chasselas	Fruits	0
+3360	Grapes	Muscat de Hambourg	Fruits	0
+3361	Grapefruit	Without p/harvest treatment	Fruits	0
+3362	Lemons	Without postharvest treatment	Fruits	0
+3363	Mango	Kensington Pride	Fruits	0
+3364	Mango	R2E2	Fruits	0
+3365	Mango	Ripe/Ready-to-Eat	Fruits	0
+3366	Madroña		Fruits	0
+3367	Melon	Glasshouse - Netted varieties	Fruits	0
+3368	Melon	Ogen	Fruits	0
+3369	Nectarine	Nectavigne (Red Flesh)	Fruits	0
+3370	Oranges	Maltaise	Fruits	0
+3371	Oranges	Salustiana	Fruits	0
+3372	Oranges	Navelate (and other late Navel varieties)	Fruits	0
+3373	Oranges	Navelina (incl. Newhall)	Fruits	0
+3374	Oranges	Without postharvest treatment	Fruits	0
+3375	Peaches	de Vigne & Sanguine (Red Flesh)	Fruits	0
+3376	Pears	Alexander Lucas	Fruits	0
+3377	Pears	Louise Bonne	Fruits	0
+3378	Pears	Santa Maria	Fruits	0
+3379	Pineapple	Mini	Fruits	0
+3380	Pineapple	Perola	Fruits	0
+3381	Soursop		Fruits	0
+3382	Sugar apple		Fruits	0
+3383	Tangerines	Clementine, small	Fruits	0
+3384	Tangerines	Clementine, medium	Fruits	0
+3385	Tangerines	Clementine, large	Fruits	0
+3386	Tangerines	Clementine (With leaves attached)	Fruits	0
+3387	Tangerines	Clementine (Without p/harvest treatment)	Fruits	0
+3388	Tangerines	Satsuma -Clauselina	Fruits	0
+3389	Tangerines	Satsuma	Fruits	0
+3390	Arracach		Vegetables	0
+3391	Artichokes	Rouge Salambo (Red)	Vegetables	0
+3392	Asparagus	Green - Bunch	Vegetables	0
+3393	Asparagus	White - Bunch	Vegetables	0
+3394	Asparagus	Purple - Bunch	Vegetables	0
+3395	Belgian endive	Red	Vegetables	0
+3396	Cabbage	Savoy, Red	Vegetables	0
+3397	Cabbage	Summer Cabbage - Pointed type	Vegetables	0
+3398	Chickpeas	Chickpeas/Garbanzo	Vegetables	0
+3399	Garlic	Regular - Fresh/Semi-dried with leaves attached	Vegetables	0
+3400	Garlic	Regular - Smoked	Vegetables	0
+3401	Garlic	One-clove types	Vegetables	0
+3402	Leeks	Regular - Bunch	Vegetables	0
+3403	Leeks	Baby - Bunch	Vegetables	0
+3404	Mushrooms	Cep	Vegetables	0
+3405	Mushrooms	Fairy Ring Champignon	Vegetables	0
+3406	Mushrooms	Grey - Tricholoma	Vegetables	0
+3407	Mushrooms	Grisette	Vegetables	0
+3408	Mushrooms	Horn of Plenty/Black Trumpet	Vegetables	0
+3409	Mushrooms	Pioppino	Vegetables	0
+3410	Mushrooms	Saffron Milk-Cap	Vegetables	0
+3411	Mushrooms	Sheep Polypore	Vegetables	0
+3412	Onions	Yellow/Brown Fresh - Bunch	Vegetables	0
+3413	Peppers	Tabasco	Vegetables	0
+3414	Potato	Baking - White	Vegetables	0
+3415	Potato	Baking - Red and Red Eye varieties	Vegetables	0
+3416	Rhubarb	Bunch	Vegetables	0
+3417	Spinach	New Zealand Spinach	Vegetables	0
+3418	Squash	Zucchini/Courgette - Round	Vegetables	0
+3419	Borage		Herbs	0
+3420	Pears	Belle du Jumet	Fruits	0
+3421	Melon	Watermelon - Mini Seedless, 3-7 lbs	Fruits	0
+3422	Apricots	InterSpecific	Fruits	0
+3423	Tomatoes	Heirloom	Vegetables	0
+3424	Carrots	Purple/Red - Beta Sweet	Vegetables	0
+3425	Tangerines	Ellendale, small	Fruits	0
+3426	Tangerines	Ellendale, medium	Fruits	0
+3427	Tangerines	Ellendale, large	Fruits	0
+3428	Tangerines	Honey/Murcott, small	Fruits	0
+3429	Tangerines	Honey/Murcott, medium	Fruits	0
+3430	Tangerines	Honey/Murcott, large	Fruits	0
+3431	Tangerines	Imperial, small	Fruits	0
+3432	Tangerines	Imperial, medium	Fruits	0
+3433	Tangerines	Imperial, large	Fruits	0
+3434	Pears	Tosca	Fruits	0
+3435	Apples	Pinova	Fruits	0
+3436	Cauliflower	Orange	Vegetables	0
+3437	Nectarine	Flat Yellow	Fruits	0
+3438	Apples	Ambrosia, all other sizes	Fruits	0
+3439	Nectarine	White Flesh Flat	Fruits	0
+3440	Pomegranate	large	Fruits	0
+3441	Squash	Butterkin	Vegetables	0
+3442	Apples	New York 1	Fruits	0
+3443	Apples	New York 2	Fruits	0
+3444	Apples	Green Dragon	Fruits	0
+3445	Apples	DS 3	Fruits	0
+3446	Kale sprouts		Vegetables	0
+3447	Apples	DS 22	Fruits	0
+3448	Cherries	Tip Top	Fruits	0
+3449	Grapes	Sugrathirteen	Fruits	0
+3450	Grapes	Sugranineteen	Fruits	0
+3451	Grapes	Sugrathirtyfour	Fruits	0
+3452	Grapes	Sugrathirtyfive	Fruits	0
+3453	Galangal root		Vegetables	0
+3454	Jackfruit	Green	Fruits	0
+3455	Jackfruit	Yellow	Fruits	0
+3456	Melon	Winter	Fruits	0
+3457	Plums	President	Fruits	0
+3458	Tomatoes	Cherry - Orange	Vegetables	0
+3459	Persimmon	Shiny Red	Fruits	0
+3460	Apples	Red Jonaprince	Fruits	0
+3461	Apples	Lady Williams	Fruits	0
+3462	Chives	Garlic/Chinese	Herbs	0
+3463	Amaranth		Vegetables	0
+3464	Mango	B-74	Fruits	0
+3465	Peppers	Stripy Bell	Vegetables	0
+3466	Pears	Cape Rose	Fruits	0
+3467	Apples	Regal 13-82	Fruits	0
+3468	Apples	Honeycrisp, small	Fruits	0
+3469	Grapes	Sugrasixteen	Fruits	0
+3470	Melon	Watermelon - Red, Small Seeds	Fruits	0
+3471	Cactus leaves	Baby	Vegetables	0
+3472	Sacred pepper		Herbs	0
+3473	Epazote		Herbs	0
+3474	Sweet potato	Saffron	Vegetables	0
+3475	Mint	Peppermint	Herbs	0
+3476	Orange tree leaf		Herbs	0
+3477	Papalo		Herbs	0
+3478	Quelites		Vegetables	0
+3479	Chipilin leaf		Vegetables	0
+3480	Pumpkin vine		Vegetables	0
+3481	Xpelon		Vegetables	0
+3482	Rabbit herb		Herbs	0
+3483	Purple herb		Herbs	0
+3484	Apples	Dalinette	Fruits	0
+3485	Pears	Harovin Sundown	Fruits	0
+3486	Apples	CN121	Fruits	0
+3487	Apples	MN 55	Fruits	0
+3488	Mango	Red, extra large	Fruits	0
+3489	Pears	Cepuna	Fruits	0
+3490	Apples	MAIA 1	Fruits	0
+3491	Grapes	ARRA FIFTEEN	Fruits	0
+3492	Grapes	ARRA TWENTYNINE	Fruits	0
+3493	Onions	Tearless Sweet	Vegetables	0
+3494	Melon	Watermelon - Yellow Mini Seedless, 3-7 lbs	Fruits	0
+3495	Pears	Celina	Fruits	0
+3496	Grapes	IFG Core Red Seedless	Fruits	0
+3497	Grapes	IFG Core Black Seedless	Fruits	0
+3498	Grapes	IFG Core Green Seedless	Fruits	0
+3499	Grapes	IFG Novelty Red Seedless	Fruits	0
+3500	Grapes	IFG Novelty Black Seedless	Fruits	0
+3501	Grapes	IFG Novelty Green Seedless	Fruits	0
+3502	Grapes	ARRA TWENTYSEVEN	Fruits	0
+3503	Grapes	ARRA TWENTYEIGHT	Fruits	0
+3504	Grapes	ARRA THIRTY	Fruits	0
+3505	Grapes	ARRA THIRTYTWO	Fruits	0
+3506	Grapes	Sweet Scarlet	Fruits	0
+3507	Apples	WA 38	Fruits	0
+3508	Grapes	Thomcord	Fruits	0
+3509	Avocados	GEM	Fruits	0
+3510	Apples	Ambrosia, small	Fruits	0
+3511	Apples	WA 2	Fruits	0
+3512	Tomatoes	Round	Vegetables	0
+3513	Apples	Shinano Gold	Fruits	0
+3514	Apples	Fengapi	Fruits	0
+3515	Apples	PremA 153, small	Fruits	0
+3516	Apples	PremA 153, large	Fruits	0
+3517	Kiwifruit	Retailer Assigned - Gold Derivative Varieties	Fruits	0
+3518	Pears	Oksana	Fruits	0
+3519	Apples	R10-45	Fruits	0
+3520	Onions	SK-20	Vegetables	0
+3521	Apples	Regal D5-100	Fruits	0
+3522	Pears	HW624	Fruits	0
+3523	Apples	SQ 159	Fruits	0
+3524	Tangerines	C37	Fruits	0
+3525	Apples	CN121, small	Fruits	0
+3526	Apples	Howell TC2	Fruits	0
+3527	Apples	Howell TC3	Fruits	0
+3528	Apples	Regal D17-121	Fruits	0
+3529	Apples	PremA 129	Fruits	0
+3530	Grapes	Jupiter	Fruits	0
+3531	Grapes	Sugra Family Black Seedless	Fruits	0
+3532	Grapes	Sugra Family Green Seedless	Fruits	0
+3533	Grapes	Sugra Family Novelty Green Seedless	Fruits	0
+3534	Grapes	Sugra Family Red Seedless	Fruits	0
+3535	Onions	Sweetheart	Vegetables	0
+3536	Plums	Sweet Pixie	Fruits	0
+3537	Apples	MAIA-L	Fruits	0
+3538	Apples	Ipador	Fruits	0
+3539	Apples	IFORED Y Series	Fruits	0
+3540	Apples	IFORED R Series	Fruits	0
+3541	Apples	CIVM49	Fruits	0
+3542	Apples	Regal D27-16	Fruits	0
+3543	Lemons	Seedless, small	Fruits	0
+3544	Lemons	Seedless, medium	Fruits	0
+3545	Lemons	Seedless, large	Fruits	0
+3546	Apples	DS 102	Fruits	0
+3547	Apples	HC 2-1	Fruits	0
+3548	Apples	Inored	Fruits	0
+3549	Cherries	HR87	Fruits	0
+3550	Cherries	RL 100	Fruits	0
+3551	Pitahaya	Red flesh	Fruits	0
+3552	Grapes	ARDTHIRTYSIX	Fruits	0
+3553	Oranges	M4	Fruits	0
+3554	Apples	Orléans	Fruits	0
+3555	Apples	Rosinette	Fruits	0
+3556	Tangerines	Tango Seedless	Fruits	0
+3557	Apples	Wurtwinning	Fruits	0
+3558	Nectarine	Star Fruits Family White Flesh	Fruits	0
+3559	Nectarine	Star Fruits Family Yellow Flesh	Fruits	0
+3560	Apples	PremA34	Fruits	0
+3561	Apples	PremA093	Fruits	0
+3562	Apples	Tasman050	Fruits	0
+3563	Grapes	ARRATHIRTYTHREE	Fruits	0
+3564	Apples	8S5505	Fruits	0
+3565	Kiwifruit	Dong Hong	Fruits	0
+3566	Oranges	Lange Rosy Red Valencia	Fruits	0
+3567	Grapes	Sugra Family Novelty Red Seedless	Fruits	0
+3600	Apples	Antares	Fruits	0
+3601	Apples	Huaguan	Fruits	0
+3602	Apples	Belgica	Fruits	0
+3603	Apples	Minneiska	Fruits	0
+3604	Apples	Emmons	Fruits	0
+3605	Apples	Nicoter	Fruits	0
+3606	Pears	Sweet Sensation	Fruits	0
+3607	Apples	Mariri Red	Fruits	0
+3608	Apples	Sciros, large	Fruits	0
+3609	Plumcot	Red	Fruits	0
+3610	Plumcot	Green	Fruits	0
+3611	Plumcot	Black	Fruits	0
+3612	Apples	Nicogreen	Fruits	0
+3613	Apples	Fuji Brak	Fruits	0
+3614	Apricots	Red	Fruits	0
+3615	Apples	Civni	Fruits	0
+3616	Apples	Scilate, large	Fruits	0
+3617	Lemons	Seedless	Fruits	0
+3618	Apples	Opal	Fruits	0
+3619	Apples	Milwa	Fruits	0
+3620	Apples	Plumac	Fruits	0
+3621	Mango	Francis	Fruits	0
+3622	Melon	Honey Green	Fruits	0
+3623	Melon	Hami	Fruits	0
+3624	Melon	Korean	Fruits	0
+3625	Apples	Minnewashta	Fruits	0
+3626	Lemons	Meyer	Fruits	0
+3627	Apples	PremA17, large	Fruits	0
+3628	Apples	PremA280	Fruits	0
+3629	Apples	CIVG198	Fruits	0
+3630	Apples	Co-op 43	Fruits	0
+3631	Pumpkin	Pink	Vegetables	0
+3632	Tangerines	Dekopon	Fruits	0
+4011	Bananas	Yellow (includes Cavendish)	Fruits	0
+4012	Oranges	Navel, large	Fruits	0
+4013	Oranges	Navel, small	Fruits	0
+4014	Oranges	Valencia, small	Fruits	0
+4015	Apples	Red Delicious, small	Fruits	0
+4016	Apples	Red Delicious, large	Fruits	0
+4017	Apples	Granny Smith, large	Fruits	0
+4018	Apples	Granny Smith, large	Fruits	0
+4019	Apples	McIntosh, large	Fruits	0
+4020	Apples	Golden Delicious, large	Fruits	0
+4021	Apples	Golden Delicious, small	Fruits	0
+4022	Grapes	White/Green Seedless - Peerlette Seedless/Thompson Seedless	Fruits	0
+4023	Grapes	Red Seedless - Flame/Ruby/Emperatriz	Fruits	0
+4024	Pears	Bartlett/Williams/WBC, small	Fruits	0
+4025	Pears	Anjou, small	Fruits	0
+4026	Pears	Bosc/Beurre Bosc, small	Fruits	0
+4027	Grapefruit	Ruby/Red/Pink (includes Ray Ruby, Ruby, Ruby Red), small	Fruits	0
+4028	Berries	Strawberries, pint	Fruits	0
+4029	Pineapple	small	Fruits	0
+4030	Kiwifruit	Regular	Fruits	0
+4031	Melon	Watermelon - Red	Fruits	0
+4032	Melon	Watermelon - Red, Seedless	Fruits	0
+4033	Lemons	small	Fruits	0
+4034	Melon	Honeydew/White Honeydew, large	Fruits	0
+4035	Nectarine	Yellow Flesh, small	Fruits	0
+4036	Nectarine	Yellow Flesh, large	Fruits	0
+4037	Peaches	Yellow Flesh, small	Fruits	0
+4038	Peaches	Yellow Flesh, large	Fruits	0
+4039	Plums	Black (Includes Ambra, Black Beaut, Prima Black, Blackamber, Black Torch, Catalina, Challenger, Black Diamond, Friar, Royal Diamond, Black Knight, Freedom, Black Flame, Howard Sun, Angeleno), small	Fruits	0
+4040	Plums	Black (Includes Ambra, Black Beaut, Prima Black, Blackamber, Black Torch, Catalina, Challenger, Black Diamond, Friar, Royal Diamond, Black Knight, Freedom, Black Flame, Howard Sun, Angeleno), large	Fruits	0
+4041	Plums	Red (Includes Santa Rosa, Late Santa Rosa, Red Beaut, Rich Red, Spring Beaut, First Beaut, Royal Red, Red Jewel, Rose Zee, Royal Zee, Ace, Aleta Rose, Burgandy, July Santa Rosa, Frontier, Fortune, Grand Rosa, Red Lane, Red Rosa, Casselman, Autumn Rosa, Mi, small	Fruits	0
+4042	Plums	Red (Includes Santa Rosa, Late Santa Rosa, Red Beaut, Rich Red, Spring Beaut, First Beaut, Royal Red, Red Jewel, Rose Zee, Royal Zee, Ace, Aleta Rose, Burgandy, July Santa Rosa, Frontier, Fortune, Grand Rosa, Red Lane, Red Rosa, Casselman, Autumn Rosa, Mi, large	Fruits	0
+4043	Peaches	Yellow Flesh - Tree Ripened/Ready-to-eat, small	Fruits	0
+4044	Peaches	Yellow Flesh - Tree Ripened/Ready-to-eat, large	Fruits	0
+4045	Cherries	Regular/Red/Black	Fruits	0
+4046	Avocados	Hass, small	Fruits	0
+4047	Grapefruit	Ruby/Red/Pink (Includes Ray Ruby, Ruby, Ruby Red), small	Fruits	0
+4048	Limes	Regular (incl. Persian, Tahiti & Bearss)	Fruits	0
+4049	Melon	Cantaloupe/Rockmelon, small	Fruits	0
+4050	Melon	Cantaloupe/Rockmelon, large	Fruits	0
+4051	Mango	Red (Includes Tommy Atkins, Kent, Palmer, Vandyke, Edward,Hayden), small	Fruits	0
+4052	Papaya	Regular, small	Fruits	0
+4053	Lemons	large	Fruits	0
+4054	Berries	Raspberries - Red	Fruits	0
+4055	Tangerines		Fruits	0
+4056	Grapes	Blue/Black Seedless (All other varieties not listed [including Beauty and Autumn Royal])	Fruits	0
+4057	Apples	Haralson, small	Fruits	0
+4058	Apples	Haralson, large	Fruits	0
+4060	Broccoli		Vegetables	0
+4061	Lettuce	Iceberg	Vegetables	0
+4062	Cucumber	Green/Ridge/Short	Vegetables	0
+4063	Tomatoes	Regular - Red, small	Vegetables	0
+4064	Tomatoes	Regular - Red, large	Vegetables	0
+4065	Peppers	Bell, Field Grown - Green, large	Vegetables	0
+4066	Beans	Green/French	Vegetables	0
+4067	Squash	Zucchini/Courgette	Vegetables	0
+4068	Onions	Green (Scallions)/Spring	Vegetables	0
+4069	Cabbage	Green	Vegetables	0
+4070	Celery	Bunch, small	Vegetables	0
+4071	Celery	Bunch, small	Vegetables	0
+4072	Potato	Russet	Vegetables	0
+4073	Potato	Red	Vegetables	0
+4074	Sweet potato	Red/Orangy Red Flesh, small	Vegetables	0
+4075	Lettuce	Red Leaf	Vegetables	0
+4076	Lettuce	Green Leaf	Vegetables	0
+4077	Corn	Sweet Corn, White	Vegetables	0
+4078	Corn	Sweet Corn, Yellow	Vegetables	0
+4079	Cauliflower	small	Vegetables	0
+4080	Asparagus	Green, small	Vegetables	0
+4081	Eggplant	Regular	Vegetables	0
+4082	Onions	Red	Vegetables	0
+4083	Potato	White	Vegetables	0
+4084	Artichokes	large	Vegetables	0
+4085	Mushrooms	Regular, large	Vegetables	0
+4086	Squash	Yellow Zucchini/Gold Bar/Yellow Courgette	Vegetables	0
+4087	Tomatoes	Plum/Italian/Saladette/Roma - Red	Vegetables	0
+4088	Peppers	Bell, Field Grown - Red	Vegetables	0
+4089	Radish	Bunched Red	Vegetables	0
+4090	Spinach	Regular/Bunched	Vegetables	0
+4091	Sweet potato	White	Vegetables	0
+4092	Peas	Chinese Snow Pea/Pea Pod/Mange Tout	Vegetables	0
+4093	Onions	Yellow/Brown, large	Vegetables	0
+4094	Carrots	Bunch	Vegetables	0
+4095	Turnip	Yellow	Vegetables	0
+4096	Apples	Ginger Gold, large	Fruits	0
+4097	Apples	Ginger Gold, small	Fruits	0
+4098	Apples	Akane, small	Fruits	0
+4099	Apples	Akane, large	Fruits	0
+4100	Apples	Fireside, small	Fruits	0
+4101	Apples	Braeburn, small	Fruits	0
+4102	Apples	Fireside, large	Fruits	0
+4103	Apples	Braeburn, large	Fruits	0
+4104	Apples	Cortland, small	Fruits	0
+4105	Apples	Cox Orange Pippin	Fruits	0
+4106	Apples	Cortland, large	Fruits	0
+4107	Apples	Crab	Fruits	0
+4108	Apples	Crispin/Mutsu, small	Fruits	0
+4109	Apples	Crispin/Mutsu, small	Fruits	0
+4110	Apples	Crispin/Mutsu, large	Fruits	0
+4111	Apples	Crispin/Mutsu, large	Fruits	0
+4112	Apples	Regent, small	Fruits	0
+4113	Apples	Criterion, small	Fruits	0
+4114	Apples	Regent, large	Fruits	0
+4115	Apples	Criterion, large	Fruits	0
+4116	Apples	Early, small	Fruits	0
+4117	Apples	Early, small	Fruits	0
+4118	Apples	Early, large	Fruits	0
+4119	Apples	Early, large	Fruits	0
+4120	Apples	Fiesta	Fruits	0
+4121	Apples	Elstar, small	Fruits	0
+4122	Apples	Sciros, small	Fruits	0
+4123	Apples	Elstar, large	Fruits	0
+4124	Apples	Empire, small	Fruits	0
+4125	Apples	Empire, small	Fruits	0
+4126	Apples	Empire, large	Fruits	0
+4127	Apples	Empire, large	Fruits	0
+4128	Apples	Cripps Pink, small	Fruits	0
+4129	Apples	Fuji, small	Fruits	0
+4130	Apples	Cripps Pink, large	Fruits	0
+4131	Apples	Fuji, large	Fruits	0
+4132	Apples	Gala, small	Fruits	0
+4133	Apples	Gala, small	Fruits	0
+4134	Apples	Gala, large	Fruits	0
+4135	Apples	Gala, large	Fruits	0
+4136	Apples	Golden Delicious, small	Fruits	0
+4137	Apples	Golden Delicious, large	Fruits	0
+4138	Apples	Granny Smith, small	Fruits	0
+4139	Apples	Granny Smith, small	Fruits	0
+4140	Apples	Idared, small	Fruits	0
+4141	Apples	Jonamac, small	Fruits	0
+4142	Apples	Idared, large	Fruits	0
+4143	Apples	Jonamac, large	Fruits	0
+4144	Apples	Jonagold, small	Fruits	0
+4145	Apples	Jonagold, small	Fruits	0
+4146	Apples	Jonagold, large	Fruits	0
+4147	Apples	Jonagold, large	Fruits	0
+4148	Apples	Jonathan, small	Fruits	0
+4149	Apples	Jonathan, small	Fruits	0
+4150	Apples	Jonathan, large	Fruits	0
+4151	Apples	Jonathan, large	Fruits	0
+4152	Apples	McIntosh, small	Fruits	0
+4153	Apples	McIntosh, small	Fruits	0
+4154	Apples	McIntosh, large	Fruits	0
+4155	Apples	Paulared, small	Fruits	0
+4156	Apples	Gravenstein, small	Fruits	0
+4157	Apples	Paulared, large	Fruits	0
+4158	Apples	Gravenstein, large	Fruits	0
+4159	Onions	Vidalia	Vegetables	0
+4160	Apples	Pippin, small	Fruits	0
+4161	Onions	Texas Sweet	Vegetables	0
+4162	Apples	Pippin, large	Fruits	0
+4163	Onions	Walla Walla	Vegetables	0
+4164	Onions	Maui	Vegetables	0
+4165	Onions	California Sweet	Vegetables	0
+4166	Onions	Other Sweet	Vegetables	0
+4167	Apples	Red Delicious, small	Fruits	0
+4168	Apples	Red Delicious, large	Fruits	0
+4169	Apples	Rome, small	Fruits	0
+4170	Apples	Rome, small	Fruits	0
+4171	Apples	Rome, large	Fruits	0
+4172	Apples	Rome, large	Fruits	0
+4173	Apples	Royal Gala, small	Fruits	0
+4174	Apples	Royal Gala, large	Fruits	0
+4176	Apples	Southern Snap	Fruits	0
+4177	Apples	Spartan, small	Fruits	0
+4178	Apples	Spartan, small	Fruits	0
+4179	Apples	Spartan, large	Fruits	0
+4180	Apples	Spartan, large	Fruits	0
+4181	Apples	Stayman, small	Fruits	0
+4182	Apples	Sturmer Pippin	Fruits	0
+4183	Apples	Stayman, large	Fruits	0
+4185	Apples	York, small	Fruits	0
+4186	Bananas	Yellow (includes Cavendish), small	Fruits	0
+4187	Apples	York, large	Fruits	0
+4188	Nectarine	White Flesh, Tree Ripened, Ready-to-eat, small	Fruits	0
+4189	Apples	Winesap, small	Fruits	0
+4190	Apples	Winesap, small	Fruits	0
+4191	Apples	Winesap, large	Fruits	0
+4192	Apples	Winesap, large	Fruits	0
+4193	Apples		Fruits	1
+4194	Apples		Fruits	1
+4195	Apples		Fruits	1
+4196	Apples		Fruits	1
+4197	Apples		Fruits	1
+4198	Apples		Fruits	1
+4199	Apples		Fruits	1
+4200	Apples		Fruits	1
+4201	Apples		Fruits	1
+4202	Apples		Fruits	1
+4203	Apples		Fruits	1
+4204	Apples		Fruits	1
+4205	Apples		Fruits	1
+4206	Apples		Fruits	1
+4207	Apples		Fruits	1
+4208	Apples		Fruits	1
+4209	Apples		Fruits	1
+4210	Apples		Fruits	1
+4211	Apples		Fruits	1
+4212	Apples		Fruits	1
+4213	Apples		Fruits	1
+4214	Apples		Fruits	1
+4215	Apples		Fruits	1
+4216	Apples		Fruits	1
+4217	Apples		Fruits	1
+4218	Apricots	Regular, small	Fruits	0
+4219	Apricots		Fruits	1
+4220	Atemoyas		Fruits	0
+4221	Avocados	Green, small	Fruits	0
+4222	Avocados	Green, small	Fruits	0
+4223	Avocados	Green, large	Fruits	0
+4224	Avocados	Green, large	Fruits	0
+4225	Avocados	Hass, large	Fruits	0
+4226	Avocados	Cocktail/Seedless	Fruits	0
+4227	Avocados		Fruits	1
+4228	Avocados		Fruits	1
+4229	Bananas	Burro	Fruits	0
+4230	Bananas	Dominique	Fruits	0
+4231	Bananas	Green	Fruits	0
+4232	Bananas	Leaves	Fruits	0
+4233	Bananas	Apple/Manzano	Fruits	0
+4234	Bananas	baby/Nino	Fruits	0
+4235	Bananas	Plantain/Macho	Fruits	0
+4236	Bananas	Red	Fruits	0
+4237	Bananas		Fruits	1
+4238	Bananas		Fruits	1
+4239	Berries	Blackberries	Fruits	0
+4240	Berries	Blueberries	Fruits	0
+4241	Berries	Boysenberries	Fruits	0
+4242	Berries	Cranberries	Fruits	0
+4243	Berries	Gooseberries	Fruits	0
+4244	Berries	Raspberries - Black	Fruits	0
+4245	Berries	Raspberries - Golden	Fruits	0
+4246	Berries	Strawberries, pint	Fruits	0
+4247	Berries	Strawberries, quart	Fruits	0
+4248	Berries	Strawberries, quart	Fruits	0
+4249	Berries	Strawberries, bulk 3-pack (3 pints)	Fruits	0
+4250	Berries	Strawberries, bulk 3-pack (3 pints)	Fruits	0
+4251	Berries	Long-stemmed Strawberries	Fruits	0
+4252	Berries		Fruits	1
+4253	Berries		Fruits	1
+4254	Breadfruit		Fruits	0
+4255	Cactus pear		Fruits	0
+4256	Carambola		Fruits	0
+4257	Cherimoya		Fruits	0
+4258	Cherries	Golden/Rainier/White	Fruits	0
+4259	Cherries		Fruits	1
+4260	Coconuts	In Husk/Waternut	Fruits	0
+4261	Coconuts	Husked	Fruits	0
+4262	Coconuts		Fruits	1
+4263	Dates	Fresh - Regular	Fruits	0
+4264	Dates	Fresh - Retailer Assigned	Fruits	0
+4265	Feijoa		Fruits	0
+4266	Figs	Black	Fruits	0
+4267	Figs	Brown	Fruits	0
+4268	Figs	White/Green	Fruits	0
+4269	Figs		Fruits	1
+4270	Grapes	Blue/Black Seeded (Ribier/Exotic/Niabel)	Fruits	0
+4271	Grapes	Champagne	Fruits	0
+4272	Grapes	Concord	Fruits	0
+4273	Grapes	Red Seeded (Cardinal/Emperor/Queen/Christmas Rose)	Fruits	0
+4274	Grapes	White/Green Seeded (All others not listed)	Fruits	0
+4275	Grapes		Fruits	1
+4276	Grapes		Fruits	1
+4277	Grapes		Fruits	1
+4278	Grapes		Fruits	1
+4279	Grapefruit	Pummelo - White	Fruits	0
+4280	Grapefruit	Ruby/Red/Pink (Includes Ray Ruby, Ray, Ruby Red), small	Fruits	0
+4281	Grapefruit	Ruby/Red/Pink (ncludes Ray Ruby, Ruby, Ruby Red), large	Fruits	0
+4282	Grapefruit	Ruby/Red/Pink (Includes Ray Ruby, Ruby, Ruby Red), large	Fruits	0
+4283	Grapefruit	Ruby/Red/Pink (Includes Ray Ruby, Ray, Ruby Red), large	Fruits	0
+4284	Grapefruit	Deep Red, small	Fruits	0
+4285	Grapefruit	Deep Red, small	Fruits	0
+4286	Grapefruit	Deep Red, small	Fruits	0
+4287	Grapefruit	Deep Red, large	Fruits	0
+4288	Grapefruit	Deep Red, large	Fruits	0
+4289	Grapefruit	Deep Red, large	Fruits	0
+4290	Grapefruit	White, small	Fruits	0
+4291	Grapefruit	White, small	Fruits	0
+4292	Grapefruit	White, small	Fruits	0
+4293	Grapefruit	White, large	Fruits	0
+4294	Grapefruit	White, large	Fruits	0
+4295	Grapefruit	White, large	Fruits	0
+4296	Grapefruit		Fruits	1
+4297	Grapefruit		Fruits	1
+4298	Grapefruit		Fruits	1
+4299	Guava		Fruits	0
+4300	Homli fruit		Fruits	0
+4301	Kiwifruit		Fruits	1
+4302	Kiwano		Fruits	0
+4303	Kumquat		Fruits	0
+4304	Lemons		Fruits	1
+4305	Limes	Key (incl. Mexican & West Indian)	Fruits	0
+4306	Limes		Fruits	1
+4307	Longan		Fruits	0
+4308	Loquats		Fruits	0
+4309	Lychees		Fruits	0
+4310	Mamey		Fruits	0
+4311	Mango	Green (Includes Keitt and Francis), small	Fruits	0
+4312	Mango	Yellow (Includes Oro, Ataulfo/Honey Manila), small	Fruits	0
+4313	Mango		Fruits	1
+4314	Mango		Fruits	1
+4315	Mango		Fruits	1
+4316	Mango		Fruits	1
+4317	Melon	Canary/Yellow Honeydew	Fruits	0
+4318	Melon	Cantaloupe/Muskmelon, small	Fruits	0
+4319	Melon	Cantaloupe/Muskmelon, large	Fruits	0
+4320	Melon	Casaba	Fruits	0
+4321	Melon	Cinnabar	Fruits	0
+4322	Melon	Crenshaw	Fruits	0
+4323	Berries	Strawberries, bulk	Fruits	0
+4324	Melon	French Afternoon	Fruits	0
+4325	Melon	French Breakfast	Fruits	0
+4326	Melon	Galia	Fruits	0
+4327	Melon	Orange Flesh/Cantaline	Fruits	0
+4328	Limequats		Fruits	0
+4329	Melon	Honeydew/White Honeydew, small	Fruits	0
+4330	Melon	Mayan	Fruits	0
+4331	Melon	Mickey Lee Watermelon/Sugarbaby	Fruits	0
+4332	Melon	Muskmelon	Fruits	0
+4333	Melon	Pepino	Fruits	0
+4334	Melon	Persian	Fruits	0
+4335	Melon	Prince	Fruits	0
+4336	Melon	Santa Claus	Fruits	0
+4337	Melon	Saticoy	Fruits	0
+4338	Melon	Sharlin	Fruits	0
+4339	Melon	Spanish/Tendral	Fruits	0
+4340	Melon	Watermelon - Yellow	Fruits	0
+4341	Melon	Watermelon - Yellow, Seedless	Fruits	0
+4342	Melon	Retailer Assigned (includes pre-cut melons)	Fruits	0
+4343	Melon	Retailer Assigned (includes pre-cut melons)	Fruits	0
+4344	Melon	Retailer Assigned (includes pre-cut melons)	Fruits	0
+4345	Melon	Retailer Assigned (includes pre-cut melons)	Fruits	0
+4346	Melon	Retailer Assigned (includes pre-cut melons)	Fruits	0
+4347	Melon	Retailer Assigned (includes pre-cut melons)	Fruits	0
+4348	Melon	Retailer Assigned (includes pre-cut melons)	Fruits	0
+4349	Melon	Retailer Assigned (includes pre-cut melons)	Fruits	0
+4350	Melon	Retailer Assigned (includes pre-cut melons)	Fruits	0
+4351	Melon	Retailer Assigned (includes pre-cut melons)	Fruits	0
+4352	Melon	Retailer Assigned (includes pre-cut melons)	Fruits	0
+4353	Melon	Retailer Assigned (includes pre-cut melons)	Fruits	0
+4354	Melon	Retailer Assigned (includes pre-cut melons)	Fruits	0
+4355	Melon	Retailer Assigned (includes pre-cut melons)	Fruits	0
+4356	Melon	Retailer Assigned (includes pre-cut melons)	Fruits	0
+4357	Melon	Retailer Assigned (includes pre-cut melons)	Fruits	0
+4358	Melon	Retailer Assigned (includes pre-cut melons)	Fruits	0
+4359	Melon	Retailer Assigned (includes pre-cut melons)	Fruits	0
+4360	Melon	Retailer Assigned (includes pre-cut melons)	Fruits	0
+4361	Melon	Retailer Assigned (includes pre-cut melons)	Fruits	0
+4362	Melon	Retailer Assigned (includes pre-cut melons)	Fruits	0
+4363	Melon	Retailer Assigned (includes pre-cut melons)	Fruits	0
+4364	Melon	Retailer Assigned (includes pre-cut melons)	Fruits	0
+4365	Melon	Retailer Assigned (includes pre-cut melons)	Fruits	0
+4366	Melon	Retailer Assigned (includes pre-cut melons)	Fruits	0
+4367	Melon	Retailer Assigned (includes pre-cut melons)	Fruits	0
+4368	Melon	Retailer Assigned (includes pre-cut melons)	Fruits	0
+4369	Melon	Retailer Assigned (includes pre-cut melons)	Fruits	0
+4370	Melon	Retailer Assigned (includes pre-cut melons)	Fruits	0
+4371	Melon	Retailer Assigned (includes pre-cut melons)	Fruits	0
+4372	Melon	Retailer Assigned (includes pre-cut melons)	Fruits	0
+4373	Melon	Retailer Assigned (includes pre-cut melons)	Fruits	0
+4374	Melon	Retailer Assigned (includes pre-cut melons)	Fruits	0
+4375	Melon	Retailer Assigned (includes pre-cut melons)	Fruits	0
+4376	Melon	Retailer Assigned (includes pre-cut melons)	Fruits	0
+4377	Nectarine	Yellow Flesh, Tree Ripened, Ready-to-eat, small	Fruits	0
+4378	Nectarine	Yellow Flesh, Tree Ripened, Ready-to-eat, large	Fruits	0
+4379	Nectarine		Fruits	1
+4380	Nectarine		Fruits	1
+4381	Oranges	Blood	Fruits	0
+4382	Oranges	Juice	Fruits	0
+4383	Tangelo	Minneola	Fruits	0
+4384	Oranges	Navel, small	Fruits	0
+4385	Oranges	Navel, large	Fruits	0
+4386	Oranges	Temple, small	Fruits	0
+4387	Oranges	Temple, large	Fruits	0
+4388	Oranges	Valencia, large	Fruits	0
+4389	Oranges		Fruits	1
+4390	Oranges		Fruits	1
+4391	Oranges		Fruits	1
+4392	Oranges		Fruits	1
+4393	Oranges		Fruits	1
+4394	Papaya	Regular, large	Fruits	0
+4395	Papaya	Cooking/Mexican	Fruits	0
+4396	Papaya		Fruits	1
+4397	Passion fruit	Purple	Fruits	0
+4398	Passion fruit		Fruits	1
+4399	Peaches	Indian	Fruits	0
+4400	Peaches	White Flesh, small	Fruits	0
+4401	Peaches	White Flesh, large	Fruits	0
+4402	Peaches	Yellow Flesh, small	Fruits	0
+4403	Peaches	Yellow Flesh, large	Fruits	0
+4404	Peaches		Fruits	1
+4405	Peaches		Fruits	1
+4406	Pears	Asian/Nashi - White	Fruits	0
+4407	Pears	Asian/Nashi - Yellow	Fruits	0
+4408	Pears	Asian/Nashi - Brown	Fruits	0
+4409	Pears	Bartlett/Williams/WBC, large	Fruits	0
+4410	Pears	Bartlett - Red/Red Sensation	Fruits	0
+4411	Pears	Bosc/Beurre Bosc, small	Fruits	0
+4412	Pears	Bosc/Beurre Bosc, large	Fruits	0
+4413	Pears	Bosc/Beurre Bosc, large	Fruits	0
+4414	Pears	Comice/ Doyenne du Comice	Fruits	0
+4415	Pears	Red	Fruits	0
+4416	Pears	Anjou, large	Fruits	0
+4417	Pears	Anjou - Red	Fruits	0
+4418	Pears	Forelle/Corella	Fruits	0
+4419	Pears	French	Fruits	0
+4420	Pears	King Royal	Fruits	0
+4421	Pears	Packham/Packhams Triumph	Fruits	0
+4422	Pears	Seckel	Fruits	0
+4423	Pears	Tree Ripened	Fruits	0
+4424	Pears	Winter Nelis/Honey	Fruits	0
+4425	Pears		Fruits	1
+4426	Pears		Fruits	1
+4427	Persimmon	Regular (American Persimmon)	Fruits	0
+4428	Persimmon	Japanese/Sharonfruit (Kaki)	Fruits	0
+4429	Persimmon		Fruits	1
+4430	Pineapple	large	Fruits	0
+4431	Pineapple	Jet Fresh, small	Fruits	0
+4432	Pineapple	Jet Fresh, large	Fruits	0
+4433	Pineapple		Fruits	1
+4434	Plums	Green (Includes Dolly, Kelsey, Wickson), small	Fruits	0
+4435	Plums	Green (Includes Dolly, Kelsey, Wickson), large	Fruits	0
+4436	Plums	Italian Prune/Sugar	Fruits	0
+4437	Plums	Purple (Includes Queen Rosa, Laroda, Nublana, Queen Ann, Simka, El Dorado), small	Fruits	0
+4438	Plums	Purple (Includes Queen Rosa, Laroda, Nublana, Queen Ann, Simka, El Dorado), large	Fruits	0
+4439	Plums	Tree Ripened, small	Fruits	0
+4440	Plums	Tree Ripened, large	Fruits	0
+4441	Plums	Yellow (Includes Golden Globe), small	Fruits	0
+4442	Plums	Yellow (Includes Golden Globe), large	Fruits	0
+4443	Plums		Fruits	1
+4444	Plums		Fruits	1
+4445	Pomegranate	small	Fruits	0
+4446	Pomegranate		Fruits	1
+4447	Quince		Fruits	0
+4448	Tamarind		Fruits	0
+4449	Tangerines	Sunburst	Fruits	0
+4450	Tangerines	Clementine (includes Fortune)	Fruits	0
+4451	Tangerines	Dancy	Fruits	0
+4452	Tangerines	Fairchild	Fruits	0
+4453	Tangerines	Honey/Murcott	Fruits	0
+4454	Tangerines	Kinnow	Fruits	0
+4455	Tangerines	Mandarin/Royal	Fruits	0
+4456	Tangelo		Fruits	0
+4457	Tangerines		Fruits	1
+4458	Tangerines		Fruits	1
+4459	Tangelo	Jamaican	Fruits	0
+4460			Retailer Assigned Numbers	1
+4461			Retailer Assigned Numbers	1
+4462			Retailer Assigned Numbers	1
+4463			Retailer Assigned Numbers	1
+4464			Retailer Assigned Numbers	1
+4465			Retailer Assigned Numbers	1
+4466			Retailer Assigned Numbers	1
+4467			Retailer Assigned Numbers	1
+4468			Retailer Assigned Numbers	1
+4469			Retailer Assigned Numbers	1
+4470	Salad bar		Fruits	0
+4471			Fruits	1
+4472			Fruits	1
+4473			Fruits	1
+4474			Fruits	1
+4475			Fruits	1
+4476			Fruits	1
+4477			Fruits	1
+4478			Fruits	1
+4479			Fruits	1
+4480			Fruits	1
+4481			Fruits	1
+4482			Fruits	1
+4483			Fruits	1
+4484			Fruits	1
+4485			Fruits	1
+4486			Fruits	1
+4487			Fruits	1
+4488			Fruits	1
+4489			Fruits	1
+4490			Fruits	1
+4491	Grapefruit	Ruby/Red/Pink (includes Ray Ruby, Ruby, Ruby Red), extra large	Fruits	0
+4492	Grapefruit	Ruby/Red/Pink (includes Ray Ruby, Ruby, Ruby Red), extra large	Fruits	0
+4493	Grapefruit	Ruby/Red/Pink (Includes Ray Ruby, Ruby, Ruby Red), extra large	Fruits	0
+4494	Grapefruit	Deep Red, extra large	Fruits	0
+4495	Grapefruit	Deep Red, extra large	Fruits	0
+4496	Grapefruit	Deep Red, extra large	Fruits	0
+4497	Grapes	Sugraone	Fruits	0
+4498	Grapes	White/Green Seedless (All others not listed [including Autumn King])	Fruits	0
+4499	Grapes	Crimson/Majestic	Fruits	0
+4500			Vegetables	1
+4501			Vegetables	1
+4502			Vegetables	1
+4503			Vegetables	1
+4504			Vegetables	1
+4505			Vegetables	1
+4506			Vegetables	1
+4507			Vegetables	1
+4508			Vegetables	1
+4509			Vegetables	1
+4510			Vegetables	1
+4511			Vegetables	1
+4512			Vegetables	1
+4513			Vegetables	1
+4514	Alfalfa sprouts		Vegetables	0
+4515	Fennel	Florence/Sweet Fennel/Fennel Bulb	Herbs	0
+4516	Artichokes	small	Vegetables	0
+4517	Artichokes	Purple, small	Vegetables	0
+4518	Artichokes	Purple, large	Vegetables	0
+4519	Artichokes	Baby/Cocktail	Vegetables	0
+4520	Artichokes		Vegetables	1
+4521	Asparagus	Green, large	Vegetables	0
+4522	Asparagus	White, small	Vegetables	0
+4523	Asparagus	White, large	Vegetables	0
+4524	Asparagus	Tips	Vegetables	0
+4525	Asparagus		Vegetables	1
+4526	Asparagus		Vegetables	1
+4527	Beans	Chinese Long/Snake	Vegetables	0
+4528	Beans	Fava/Broad	Vegetables	0
+4529	Beans	Lima	Vegetables	0
+4530	Beans	Pole/Runner/Stick	Vegetables	0
+4531	Beans	Purple Hull	Vegetables	0
+4532	Beans	Shell	Vegetables	0
+4533	Beans	Wax/Yellow	Vegetables	0
+4534	Beans	Winged	Vegetables	0
+4535	Beans		Vegetables	1
+4536	Bean sprouts	Mung Bean Sprouts	Vegetables	0
+4537	Beets	Baby Golden	Vegetables	0
+4538	Beets	Baby Red	Vegetables	0
+4539	Beets	Bunch	Vegetables	0
+4540	Beets	Loose	Vegetables	0
+4541	Beets		Vegetables	1
+4542	Beet greens		Vegetables	0
+4543	Belgian endive		Vegetables	0
+4544	Bok choy	Small/Baby	Vegetables	0
+4545	Bok choy		Vegetables	0
+4546	Boniato	See also SWEET POTATO	Vegetables	0
+4547	Broccoli	Broccoli Rabe (Italian Rapini)/ Chinese Broccoli (GAI LAN)	Vegetables	0
+4548	Broccoli	Florettes	Vegetables	0
+4549	Broccoli		Vegetables	1
+4550	Brussels sprouts		Vegetables	0
+4551	Brussels sprouts		Vegetables	1
+4552	Cabbage	Chinese/Napa/Wong Bok	Vegetables	0
+4553	Pears	Taylors Gold	Fruits	0
+4554	Cabbage	Red	Vegetables	0
+4555	Cabbage	Savoy, Green	Vegetables	0
+4556	Cabbage		Vegetables	1
+4557	Cabbage		Vegetables	1
+4558	Cactus leaves		Vegetables	0
+4559	Cardoon		Vegetables	0
+4560	Carrots	Baby	Vegetables	0
+4561	Carrots	French	Vegetables	0
+4562	Carrots	Loose	Vegetables	0
+4563	Carrots	Carrot Sticks	Vegetables	0
+4564	Carrots		Vegetables	1
+4565	Carrots		Vegetables	1
+4566	Cauliflower	Florettes	Vegetables	0
+4567	Cauliflower	Green	Vegetables	0
+4568	Cauliflower	Purple	Vegetables	0
+4569	Cauliflower		Vegetables	1
+4570	Cauliflower		Vegetables	1
+4571	Cauliflower		Vegetables	1
+4572	Cauliflower	large	Vegetables	0
+4573	Cauliflower	Baby	Vegetables	0
+4575	Celery	Hearts	Vegetables	0
+4576	Celery	Celery Sticks	Vegetables	0
+4577	Celery		Vegetables	1
+4578	Celery		Vegetables	1
+4579	Celery		Vegetables	1
+4580	Celery		Vegetables	1
+4581	Celery		Vegetables	1
+4582	Celery	Bunch, large	Vegetables	0
+4583	Celery	Bunch, large	Vegetables	0
+4584	Mango	Green (Includes Keitt and Francis), large	Fruits	0
+4585	Celery root		Vegetables	0
+4586	Chard	Green	Vegetables	0
+4587	Chard	Red	Vegetables	0
+4588	Chard		Vegetables	1
+4589	Corn	Sweet Corn, Baby	Vegetables	0
+4590	Corn	Sweet Corn, Bi-Color	Vegetables	0
+4591	Corn		Vegetables	1
+4592	Cucumber	Armenian	Vegetables	0
+4593	Cucumber	English/Hot House/Long Seedless/Telegraph/Continental	Vegetables	0
+4594	Cucumber	Japanese/White	Vegetables	0
+4595	Cucumber	Lemon	Vegetables	0
+4596	Cucumber	Pickling/Gherkin	Vegetables	0
+4597	Cucumber		Vegetables	1
+4598	Daikon	(See also RADISH)	Vegetables	0
+4599	Eggplant	Baby	Vegetables	0
+4600	Eggplant	Baby White	Vegetables	0
+4601	Eggplant	Japanese	Vegetables	0
+4602	Eggplant	White	Vegetables	0
+4603	Eggplant		Vegetables	1
+4604	Endive		Vegetables	0
+4605	Escarole	Green	Vegetables	0
+4606	Fiddlehead ferns		Vegetables	0
+4607	Gai choy	Chinese or Indian Mustard	Vegetables	0
+4608	Garlic	Regular	Vegetables	0
+4609	Garlic	Elephant	Vegetables	0
+4610	Garlic		Vegetables	1
+4611	Garlic		Vegetables	1
+4612	Ginger root	Regular	Vegetables	0
+4613	Ginger root		Vegetables	1
+4614	Greens	Collard	Vegetables	0
+4615	Greens	Dandelion	Vegetables	0
+4616	Greens	Mustard (Synonymous with Gai (Gui) Choy)	Vegetables	0
+4617	Greens	Polk Greens	Vegetables	0
+4618	Greens	Texas Mustard	Vegetables	0
+4619	Greens	Turnip	Vegetables	0
+4620	Greens		Vegetables	1
+4621	Greens		Vegetables	1
+4622	Greens		Vegetables	1
+4623	Greens		Vegetables	1
+4624	Greens		Vegetables	1
+4625	Horseradish root		Vegetables	0
+4626	Jicama		Vegetables	0
+4627	Kale		Vegetables	0
+4628	Kohlrabi		Vegetables	0
+4629	Leeks	Regular	Vegetables	0
+4630	Leeks	Baby	Vegetables	0
+4631	Lettuce	Bibb/Flat/Round	Vegetables	0
+4632	Lettuce	Boston/Butter	Vegetables	0
+4633	Lettuce	Hydroponic	Vegetables	0
+4634	Lettuce	Iceberg	Vegetables	0
+4635	Grapes	Red Seedless (All others not listed under red seedless)	Fruits	0
+4636	Grapes	Red Globe	Fruits	0
+4637	Grapes	Red Seeded (All others not listed)	Fruits	0
+4638	Grapes	Fantasy/Marroo	Fruits	0
+4639	Lettuce	Mache	Vegetables	0
+4640	Lettuce	Romaine/Cos	Vegetables	0
+4641	Lettuce		Vegetables	1
+4642	Lettuce		Vegetables	1
+4643	Lettuce		Vegetables	1
+4644	Malanga		Vegetables	0
+4645	Mushrooms	Regular, Button, small	Vegetables	0
+4646	Mushrooms	Black Forest	Vegetables	0
+4647	Mushrooms	Chanterelle	Vegetables	0
+4648	Mushrooms	Cremini/Brown/Swiss Brown	Vegetables	0
+4649	Mushrooms	Oyster	Vegetables	0
+4650	Mushrooms	Portabella (Synonymous with Cremini, Brown, Swiss Brown Mushrooms)	Vegetables	0
+4651	Mushrooms	Shiitake	Vegetables	0
+4652	Mushrooms	Wood Ear	Vegetables	0
+4653	Mushrooms		Vegetables	1
+4654	Mushrooms		Vegetables	1
+4655	Okra	Regular (Green)	Vegetables	0
+4656	Okra	Chinese	Vegetables	0
+4657	Okra	Red	Vegetables	0
+4658	Onions	Boiling	Vegetables	0
+4659	Onions	Bulb	Vegetables	0
+4660	Onions	Pearl	Vegetables	0
+4661	Onions	Pickling, White	Vegetables	0
+4662	Onions	Shallots	Vegetables	0
+4663	Onions	White	Vegetables	0
+4664	Tomatoes	Regular - Red, On the Vine (Truss)	Vegetables	0
+4665	Onions	Yellow/Brown, small	Vegetables	0
+4666	Onions		Vegetables	1
+4667	Onions		Vegetables	1
+4668	Onions		Vegetables	1
+4669	Onions		Vegetables	1
+4670	Onions		Vegetables	1
+4671	Parsley root		Vegetables	0
+4672	Parsnip		Vegetables	0
+4673	Peas	Blackeyed	Vegetables	0
+4674	Peas	Green	Vegetables	0
+4675	Peas	Sugar Snap	Vegetables	0
+4676	Peas		Vegetables	1
+4677	Peppers	Anaheim (Green and Red)	Vegetables	0
+4678	Peppers	Banana (Yellow Long)	Vegetables	0
+4679	Peppers	Bell, Field Grown - Brown	Vegetables	0
+4680	Peppers	Bell, Field Grown - Golden (Yellow)	Vegetables	0
+4681	Peppers	Bell, Field Grown - Green, small	Vegetables	0
+4682	Peppers	Bell, Field Grown - Orange	Vegetables	0
+4683	Peppers	Bell, Field Grown - Purple	Vegetables	0
+4684	Peppers	Bell, Field Grown - White	Vegetables	0
+4685	Peppers	Chili - Dried	Vegetables	0
+4686	Peppers	Chili - Green	Vegetables	0
+4687	Peppers	Cubanelle	Vegetables	0
+4688	Peppers	Bell, Greenhouse - Red	Vegetables	0
+4689	Peppers	Bell, Greenhouse - Yellow	Vegetables	0
+4690	Peppers	Hot (Hungarian Hot)	Vegetables	0
+4691	Peppers	Hot Mixed	Vegetables	0
+4692	Peppers	Hungarian Wax	Vegetables	0
+4693	Peppers	Jalapeno - Green/Mexican Green	Vegetables	0
+4694	Peppers	Jalapeno - Red/Mexican Red	Vegetables	0
+4695	Peppers	Japanese - Red	Vegetables	0
+4696	Peppers	Long Hot - Green	Vegetables	0
+4697	Peppers	Long Hot - Red	Vegetables	0
+4698	Peppers	Morita Chili	Vegetables	0
+4699	Peppers	Negro	Vegetables	0
+4700	Peppers	New Mexico	Vegetables	0
+4701	Peppers	Pasilla - Green	Vegetables	0
+4702	Peppers	Pasilla - Red	Vegetables	0
+4703	Peppers	Pasilla Pod	Vegetables	0
+4704	Peppers	Pinole	Vegetables	0
+4705	Peppers	Poblano	Vegetables	0
+4706	Peppers	Red Cheese	Vegetables	0
+4707	Peppers	Red Finger	Vegetables	0
+4708	Peppers	Red Pimiento/ Red Sweet Long	Vegetables	0
+4709	Peppers	Serrano	Vegetables	0
+4710	Peppers		Vegetables	1
+4711	Peppers		Vegetables	1
+4712	Peppers		Vegetables	1
+4713	Peppers		Vegetables	1
+4714	Peppers		Vegetables	1
+4715	Peppers		Vegetables	1
+4716	Peppers		Vegetables	1
+4717	Peppers		Vegetables	1
+4718	Peppers		Vegetables	1
+4719	Peppers		Vegetables	1
+4720	Peppers		Vegetables	1
+4721	Peppers		Vegetables	1
+4722	Peppers		Vegetables	1
+4723	Potato	Creamer - Red	Vegetables	0
+4724	Potato	Creamer - White	Vegetables	0
+4725	Potato	Russet	Vegetables	0
+4726	Potato	Long - White	Vegetables	0
+4727	Potato	Yellow	Vegetables	0
+4728	Potato		Vegetables	1
+4729	Potato		Vegetables	1
+4730	Potato		Vegetables	1
+4731	Potato		Vegetables	1
+4732	Potato		Vegetables	1
+4733	Potato		Vegetables	1
+4734	Pumpkin	Mini	Vegetables	0
+4735	Pumpkin	Regular	Vegetables	0
+4736	Pumpkin		Vegetables	1
+4737	Pumpkin		Vegetables	1
+4738	Radicchio		Vegetables	0
+4739	Radish	Black	Vegetables	0
+4740	Radish	Bunched White	Vegetables	0
+4741	Radish	Italian Red	Vegetables	0
+4742	Radish	Red	Vegetables	0
+4743	Radish	White/Icicle	Vegetables	0
+4744	Radish		Vegetables	1
+4745	Rhubarb	Regular	Vegetables	0
+4746	Rhubarb		Vegetables	1
+4747	Rutabagas	Regular	Vegetables	0
+4748	Rutabagas		Vegetables	1
+4749	Spinach		Vegetables	1
+4750	Squash	Acorn/Table Queen	Vegetables	0
+4751	Squash	Acorn - Golden	Vegetables	0
+4752	Squash	Acorn - Swan White Table Queen	Vegetables	0
+4753	Squash	Australian Blue	Vegetables	0
+4754	Squash	Baby Scallopini	Vegetables	0
+4755	Squash	Baby Summer (Green)	Vegetables	0
+4756	Squash	Baby Green Zucchini/Courgette	Vegetables	0
+4757	Squash	Banana	Vegetables	0
+4758	Squash	Buttercup	Vegetables	0
+4759	Squash	Butternut	Vegetables	0
+4760	Squash	Calabaza	Vegetables	0
+4761	Squash	Chayote/Choko	Vegetables	0
+4762	Artichokes	extra large	Vegetables	0
+4763	Squash	Delicata/Sweet Potato	Vegetables	0
+4764	Squash	(Sweet) Dumpling	Vegetables	0
+4765	Squash	Gem	Vegetables	0
+4766	Squash	Golden Delicious	Vegetables	0
+4767	Squash	Golden Nugget	Vegetables	0
+4768	Squash	Hubbard	Vegetables	0
+4769	Squash	Kabocha	Vegetables	0
+4770	Avocados	Hass	Fruits	0
+4771	Avocados	Green, medium	Fruits	0
+4772	Peppers	Chili - Yellow	Vegetables	0
+4773	Squash	Patty Pan/Summer	Vegetables	0
+4774	Squash	Red Kuri	Vegetables	0
+4775	Squash	Scallopini	Vegetables	0
+4776	Squash	Spaghetti/Vegetable Spaghetti	Vegetables	0
+4777	Squash	Sunburst (Yellow)	Vegetables	0
+4778	Tomatoes	Regular - Yellow	Vegetables	0
+4779	Squash	Sweet Mama	Vegetables	0
+4780	Squash	Turban	Vegetables	0
+4781	Squash	White	Vegetables	0
+4782	Squash	Yellow - Straightneck	Vegetables	0
+4783	Bitter melon	Foo Qua	Vegetables	0
+4784	Squash	Yellow - Crookneck	Vegetables	0
+4785	Squash		Vegetables	1
+4786	Squash		Vegetables	1
+4787	Squash		Vegetables	1
+4788	Squash		Vegetables	1
+4789	Squash		Vegetables	1
+4790	Sugar cane		Vegetables	0
+4791	Sunchokes		Vegetables	0
+4792	Tamarillo	Golden	Vegetables	0
+4793	Tamarillo	Red	Vegetables	0
+4794	Taro root	small	Vegetables	0
+4795	Taro root	large	Vegetables	0
+4796	Tomatoes	Cherry - Red	Vegetables	0
+4797	Tomatoes	Cherry - Yellow	Vegetables	0
+4798	Tomatoes	Greenhouse/Hydroponic/Regular - Red, small	Vegetables	0
+4799	Tomatoes	Greenhouse/Hydroponic/Regular - Red, large	Vegetables	0
+4800	Tomatoes	Native/Home Grown	Vegetables	0
+4801	Tomatoes	Tomatillos/Husk Tomatoes	Vegetables	0
+4802	Tomatoes	Dried	Vegetables	0
+4803	Tomatoes	Teardrop/Pear - Red	Vegetables	0
+4804	Tomatoes	Teardrop/Pear - Yellow	Vegetables	0
+4805	Tomatoes	Vine Ripe, Regular - Red, small	Vegetables	0
+4806	Tomatoes		Vegetables	1
+4807	Tomatoes		Vegetables	1
+4808	Tomatoes		Vegetables	1
+4809	Turnip	Baby	Vegetables	0
+4810	Turnip	Bunch/Banded	Vegetables	0
+4811	Turnip	Purple Top	Vegetables	0
+4812	Turnip	White	Vegetables	0
+4813	Turnip		Vegetables	1
+4814	Water chestnuts		Vegetables	0
+4815	Watercress		Vegetables	0
+4816	Sweet potato	Golden	Vegetables	0
+4817	Sweet potato	Red/Orangy Red Flesh, large	Vegetables	0
+4818	Name		Vegetables	1
+4819	Yuca root		Vegetables	0
+4820			Vegetables	1
+4821			Vegetables	1
+4822			Vegetables	1
+4823			Vegetables	1
+4824			Vegetables	1
+4825			Vegetables	1
+4826			Vegetables	1
+4827			Vegetables	1
+4828			Vegetables	1
+4829			Vegetables	1
+4830			Vegetables	1
+4831			Vegetables	1
+4832			Vegetables	1
+4833			Vegetables	1
+4834			Vegetables	1
+4835			Vegetables	1
+4836			Vegetables	1
+4837			Vegetables	1
+4838			Vegetables	1
+4839			Vegetables	1
+4840			Vegetables	1
+4841			Vegetables	1
+4842			Vegetables	1
+4843			Vegetables	1
+4844			Vegetables	1
+4845			Vegetables	1
+4846			Vegetables	1
+4847			Vegetables	1
+4848			Vegetables	1
+4849			Vegetables	1
+4850			Vegetables	1
+4851			Vegetables	1
+4852			Vegetables	1
+4853			Vegetables	1
+4854			Vegetables	1
+4855			Vegetables	1
+4856			Vegetables	1
+4857			Vegetables	1
+4858			Vegetables	1
+4859			Vegetables	1
+4860	Apple slices	Dried	Dried Fruits	0
+4861	Apricots	Dried	Dried Fruits	0
+4862	Dates	Dried	Dried Fruits	0
+4863	Dates	Retailer Assigned - Dried	Dried Fruits	0
+4864	Pineapple	Dried	Dried Fruits	0
+4865	Prunes	Regular (Dried Fruit)	Dried Fruits	0
+4866	Prunes	Pitted (Dried Fruit)	Dried Fruits	0
+4867	Prunes	Retailer Assigned - Dried	Dried Fruits	0
+4868	Raisins	Black (Dried Fruit)	Dried Fruits	0
+4869	Raisins	Golden/Yellow (Dried Fruit)	Dried Fruits	0
+4870	Other dried fruits		Dried Fruits	1
+4871	Other dried fruits		Dried Fruits	1
+4872	Other dried fruits		Dried Fruits	1
+4873	Other dried fruits		Dried Fruits	1
+4874	Other dried fruits		Dried Fruits	1
+4875	Other dried fruits		Dried Fruits	1
+4876	Other dried fruits		Dried Fruits	1
+4877	Other dried fruits		Dried Fruits	1
+4878	Other dried fruits		Dried Fruits	1
+4879	Other dried fruits		Dried Fruits	1
+4880	Other dried fruits		Dried Fruits	1
+4881	Other dried fruits		Dried Fruits	1
+4882	Other dried fruits		Dried Fruits	1
+4883	Other dried fruits		Dried Fruits	1
+4884	Arugula		Herbs	0
+4885	Basil		Herbs	0
+4886	Basil	Opal	Herbs	0
+4887	Basil	Sweet	Herbs	0
+4888	Chives		Herbs	0
+4889	Cilantro		Herbs	0
+4890	Pears	Chinese Yali	Fruits	0
+4891	Dill		Herbs	0
+4892	Dill	Baby	Herbs	0
+4893	Dill	Pickling	Herbs	0
+4894	Lemongrass		Herbs	0
+4895	Marjoram		Herbs	0
+4896	Mint		Herbs	0
+4897	Oregano		Herbs	0
+4898	Oyster plant		Herbs	0
+4899	Parsley	Regular/Curly	Herbs	0
+4901	Parsley	Italian/Continental/French	Herbs	0
+4902	Parsley		Herbs	1
+4903	Rosemary		Herbs	0
+4904	Sage		Herbs	0
+4905	Sorrel		Herbs	0
+4906	Tarragon		Herbs	0
+4907	Thyme		Herbs	0
+4908	Vanilla bean		Herbs	0
+4909			Herbs	1
+4910			Herbs	1
+4911			Herbs	1
+4912			Herbs	1
+4913			Herbs	1
+4914			Herbs	1
+4915			Herbs	1
+4916			Herbs	1
+4917			Herbs	1
+4918			Herbs	1
+4919			Herbs	1
+4920			Herbs	1
+4921			Herbs	1
+4922			Herbs	1
+4923			Herbs	1
+4924	Almonds		Nuts	0
+4925	Almonds		Nuts	1
+4926	Brazilnuts		Nuts	0
+4927	Chestnuts		Nuts	0
+4928	Filberts	Cobnut/Hazelnut	Nuts	0
+4929	Mixed nuts		Nuts	0
+4930	Peanuts		Nuts	0
+4931	Peanuts	Raw	Nuts	0
+4932	Peanuts	Roasted - Salted	Nuts	0
+4933	Peanuts	Roasted - Unsalted	Nuts	0
+4934	Peanuts		Nuts	1
+4935	Peanuts		Nuts	1
+4936	Pecans		Nuts	0
+4937	Pecans		Nuts	1
+4938	Pine nuts		Nuts	0
+4939	Pistachio	Natural	Nuts	0
+4940	Pistachio	Red	Nuts	0
+4941	Pistachio		Nuts	1
+4942	Sunflower seeds		Nuts	0
+4943	Walnuts	Regular	Nuts	0
+4944	Walnuts	Black	Nuts	0
+4945	Walnuts	White	Nuts	0
+4946	Walnuts		Nuts	1
+4947			Nuts	1
+4948			Nuts	1
+4949			Nuts	1
+4950			Nuts	1
+4951			Nuts	1
+4952			Nuts	1
+4953			Nuts	1
+4954			Nuts	1
+4955			Nuts	1
+4956			Nuts	1
+4957	Grapes	Blue/Black Seeded (All others not listed)	Fruits	0
+4958	Lemons	medium	Fruits	0
+4959	Mango	Red (Includes Tommy Atkins, Kent, Palmer Vandyke, Edward, Hayden), large	Fruits	0
+4960	Pears	Fragrant	Fruits	0
+4961	Mango	Yellow, large	Fruits	0
