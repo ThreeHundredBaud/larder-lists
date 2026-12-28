@@ -28,6 +28,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -154,6 +155,7 @@ fun ListScreen(
     var expanded by remember(list.id) { mutableStateOf(setOf<String>()) }
     var editing by remember { mutableStateOf<Item?>(null) }
     var adding by remember { mutableStateOf<String?>(null) }
+    var puttingAway by remember { mutableStateOf(false) }
     // An item being added to a shopping list that's already at home: asks before adding it.
     var alreadyHave by remember { mutableStateOf<Pair<ItemDetails, List<OnHand.Match>>?>(null) }
     var menuOpen by remember { mutableStateOf(false) }
@@ -278,6 +280,13 @@ fun ListScreen(
                                 },
                             )
                             if (!list.isInventory) DropdownMenuItem(
+                                text = { Text("Put away bought items…") },
+                                onClick = {
+                                    menuOpen = false
+                                    puttingAway = true
+                                },
+                            )
+                            if (!list.isInventory) DropdownMenuItem(
                                 text = { Text("Clear bought items") },
                                 onClick = {
                                     menuOpen = false
@@ -392,6 +401,24 @@ fun ListScreen(
                     modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp),
                 )
             }
+            // Home from the store: send what was bought to the pantry, freezer...
+            val boughtCount = if (list.isInventory) 0 else topLevel.count { it.done }
+            val hasInventories = !list.isInventory && data.lists.any { it.isInventory && it.householdId == list.householdId }
+            if (boughtCount > 0 && hasInventories) {
+                FilledTonalButton(
+                    onClick = { puttingAway = true },
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 12.dp, end = 12.dp, top = 8.dp)
+                        .heightIn(min = 48.dp),
+                ) {
+                    Text(
+                        if (boughtCount == 1) "🏠 Put away 1 bought item" else "🏠 Put away $boughtCount bought items",
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                }
+            }
             AddItemButton(onClick = { adding = "" })
         }
     }
@@ -446,6 +473,28 @@ fun ListScreen(
                 adding = null
             },
             onDelete = null,
+        )
+    }
+
+    if (puttingAway) {
+        PutAwayDialog(
+            data = data,
+            list = list,
+            onDismiss = { puttingAway = false },
+            onPutAway = { moves ->
+                puttingAway = false
+                val undo = store.putAway(moves)
+                if (!undo.isEmpty) scope.launch {
+                    snackbar.currentSnackbarData?.dismiss()
+                    val n = moves.size
+                    val result = snackbar.showSnackbar(
+                        if (n == 1) "Put away 1 item" else "Put away $n items",
+                        actionLabel = "Undo",
+                        duration = SnackbarDuration.Long,
+                    )
+                    if (result == SnackbarResult.ActionPerformed) store.undoPutAway(undo)
+                }
+            },
         )
     }
 
