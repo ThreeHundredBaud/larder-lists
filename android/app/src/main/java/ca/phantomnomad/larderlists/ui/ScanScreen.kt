@@ -90,6 +90,7 @@ import ca.phantomnomad.larderlists.domain.ScanMatching
 import ca.phantomnomad.larderlists.domain.nameKey
 import ca.phantomnomad.larderlists.domain.NameLanguage
 import ca.phantomnomad.larderlists.domain.Plu
+import ca.phantomnomad.larderlists.domain.OnHand
 import ca.phantomnomad.larderlists.sync.FoundProduct
 import ca.phantomnomad.larderlists.domain.ScanAlerts
 import ca.phantomnomad.larderlists.sync.Lookup
@@ -132,6 +133,8 @@ private data class Pending(
     val languageName: String? = null,
     /** A note for the item, like a produce code's variety ("Yellow (includes Cavendish)"). */
     val note: String = "",
+    /** Going on a shopping list, but the household already has some: "Maple bacon: 2 in Freezer". */
+    val onHand: List<String> = emptyList(),
 )
 
 /** A question the scan flow is waiting on: a name for an unknown barcode, or a price. */
@@ -302,6 +305,11 @@ fun ScanScreen(store: LarderStore, data: LarderData, list: ShoppingList, onBack:
         // 2. Does it look like something on the list? (Not for inventories: they just count.)
         val matchId = if (list.isInventory) null else matchFor(name)
         val match = matchId?.let { id -> d.items.find { it.id == id } }
+        // Not on the list, so it'd be a new buy: do we already have some at home?
+        val onHand = if (list.isInventory || match != null) emptyList() else OnHand.find(d, list, name)
+        onHand.firstOrNull()?.let { first ->
+            alerts.alreadyHave("Already have ${first.item.name}, ${first.howMuch}" + if (onHand.size > 1) ", and more" else "")
+        }
 
         // 3. Price, if this list tracks prices.
         var price: Long? = null
@@ -337,9 +345,11 @@ fun ScanScreen(store: LarderStore, data: LarderData, list: ShoppingList, onBack:
                 nextId, code, name, icon, aisle, price, matchId = matchId,
                 otherLanguage = otherLanguage, suggestion = found?.suggestion, languageName = found?.nameLanguage,
                 note = plu?.note.orEmpty(),
+                onHand = onHand.map { it.describe },
             ),
         )
-        status = if (otherLanguage) "Scanned $name, which isn't in your language. Tap it to rename it, or scan the next one."
+        status = if (onHand.isNotEmpty()) "You already have ${onHand.joinToString("; ") { it.describe }}. Tap ✕ on it if you'd rather not buy more."
+        else if (otherLanguage) "Scanned $name, which isn't in your language. Tap it to rename it, or scan the next one."
         else "Scanned $name. Scan the next one, or tap Add."
     }
 
@@ -700,6 +710,13 @@ private fun PendingRow(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (p.onHand.isNotEmpty()) {
+                Text(
+                    "🏠 Already have " + p.onHand.joinToString("; "),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.tertiary,
+                )
+            }
             if (p.otherLanguage) {
                 Text(
                     "🌐 " + (p.languageName?.let { "$it name" } ?: "Not in your language") +

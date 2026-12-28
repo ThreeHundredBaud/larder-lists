@@ -3,11 +3,13 @@ package ca.phantomnomad.larderlists.ui
 import androidx.compose.foundation.clickable
 import ca.phantomnomad.larderlists.ui.theme.larderBarColors
 import ca.phantomnomad.larderlists.domain.Emoji
+import ca.phantomnomad.larderlists.domain.OnHand
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Button
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -152,6 +154,8 @@ fun ListScreen(
     var expanded by remember(list.id) { mutableStateOf(setOf<String>()) }
     var editing by remember { mutableStateOf<Item?>(null) }
     var adding by remember { mutableStateOf<String?>(null) }
+    // An item being added to a shopping list that's already at home: asks before adding it.
+    var alreadyHave by remember { mutableStateOf<Pair<ItemDetails, List<OnHand.Match>>?>(null) }
     var menuOpen by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     var sharing by remember { mutableStateOf(false) }
@@ -433,13 +437,39 @@ fun ListScreen(
             lastPrice = ::lastPriceFor,
             onDismiss = { adding = null },
             onSave = { d ->
-                store.saveItem(
+                val have = OnHand.find(data, list, d.name)
+                if (have.isNotEmpty()) alreadyHave = d to have
+                else store.saveItem(
                     list.id, null, d.name, d.quantity, d.note, d.categoryId, d.icon, d.keepChildIds, d.newChildNames,
                     priceCents = d.priceCents,
                 )
                 adding = null
             },
             onDelete = null,
+        )
+    }
+
+    alreadyHave?.let { (d, have) ->
+        AlertDialog(
+            onDismissRequest = { alreadyHave = null },
+            title = { Text("You already have ${d.name.trim()}") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    for (m in have) Text("🏠 ${m.describe}")
+                    Spacer(Modifier.height(4.dp))
+                    Text("Add it to ${list.name} anyway?", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    store.saveItem(
+                        list.id, null, d.name, d.quantity, d.note, d.categoryId, d.icon, d.keepChildIds, d.newChildNames,
+                        priceCents = d.priceCents,
+                    )
+                    alreadyHave = null
+                }) { Text("Add anyway") }
+            },
+            dismissButton = { TextButton(onClick = { alreadyHave = null }) { Text("Don't add") } },
         )
     }
 

@@ -3,7 +3,7 @@
 import { h, fill, dialog, confirmBox, toast, errorText, plural } from "./dom.js";
 import {
   store, allLists, householdName, myHouseholds, categoriesFor, sections, childrenOf, topLevel, itemsOf,
-  checkState, inventoryCount, createList, renameList, deleteList, addItem, updateItem, toggle, deleteItem,
+  checkState, inventoryCount, alreadyHave, createList, renameList, deleteList, addItem, updateItem, toggle, deleteItem,
   restoreItems, clearDone, changeCount, defaultHousehold, setDefaultHousehold,
 } from "./data.js";
 
@@ -151,6 +151,12 @@ export function listPage(id) {
       const list = store.lists.get(id);
       const name = addInput.value;
       if (!list || !name.trim()) return;
+      const have = alreadyHave(list, name);
+      if (have.length && !(await confirmBox(`You already have ${name.trim()}`,
+        `🏠 ${have.join("; ")}. Add it to ${list.name} anyway?`, "Add anyway"))) {
+        addInput.select();
+        return;
+      }
       addInput.value = "";
       try {
         await addItem(list, name);
