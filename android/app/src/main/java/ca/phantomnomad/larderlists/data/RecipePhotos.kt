@@ -121,7 +121,8 @@ class RecipePhotos(private val dir: File) {
                 cachedFile(r.id, r.photo).name.takeIf { r.photo.isNotBlank() },
             )
         }.toSet()
-        val stale = dir.listFiles().orEmpty().filter { it.name !in keep }
+        // ".tmp" files are photos being written right now: leave them be.
+        val stale = dir.listFiles().orEmpty().filter { it.name !in keep && !it.name.endsWith(".tmp") }
         if (stale.isNotEmpty()) {
             stale.forEach { it.delete() }
             changed()
