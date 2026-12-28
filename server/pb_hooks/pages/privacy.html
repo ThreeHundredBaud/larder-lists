@@ -34,7 +34,7 @@
 <header>🫙 Larder Lists <span>· {{SERVER}}</span></header>
 <main>
 <h1>Larder Lists privacy policy</h1>
-<p><em>Last updated December 18, 2026</em></p>
+<p><em>Last updated December 28, 2026</em></p>
 <p>Larder Lists is a free, open-source app for shared grocery lists, gift lists and inventories. It's
 made by ThreeHundredBaud. This page explains what the app stores, where, and how to delete it.</p>
 <h2>The short version</h2>
@@ -56,14 +56,15 @@ who gave you its address.</p>
 <li><strong>Your account:</strong> your name, your email address and your password. The password is stored only in
   scrambled (hashed) form, so nobody can read it.</li>
 <li><strong>What you put in the app:</strong> lists, items, quantities, notes, prices, aisles, emoji, inventories,
-  and the products you've scanned (barcode numbers, names and the last price you paid).</li>
+  the products you've scanned (barcode numbers, names and the last price you paid), and your saved
+  recipes, with any photos you add to them.</li>
 <li><strong>Sharing:</strong> the households you're in and who's in them, the lists you've shared and with whom,
   and the email addresses of people you've invited.</li>
 <li><strong>Store fliers (if your server has them turned on):</strong> your household's postal code and choice of
   stores, if its owner has set them.</li>
 </ul>
-<p>Your phone keeps a copy of your lists and of this week's flier deals so the app works without a
-signal, plus a sign-in key for your server. These are removed when you sign out or uninstall the app.</p>
+<p>Your phone keeps a copy of your lists, your recipes and their photos, and this week's flier deals so
+the app works without a signal, plus a sign-in key for your server. These are removed when you sign out or uninstall the app.</p>
 <h2>What leaves your server or phone</h2>
 <p>Larder Lists only talks to other services for these features, and only when they're used:</p>
 <ul>
@@ -75,13 +76,20 @@ signal, plus a sign-in key for your server. These are removed when you sign out 
   code (the server's own, or your household's) to Flipp to fetch the local fliers. When you open a
   flier or a product picture in the app, your phone loads the pictures from Flipp's image server,
   which sees your phone's internet address.</li>
-<li><strong>Recipe import (Anthropic).</strong> If your server's owner has turned it on and you import a recipe,
-  the recipe you choose (a PDF or text) and your aisle names are sent through your server to
-  Anthropic's Claude service to turn it into a shopping list. Nothing is sent unless you import a
-  recipe.</li>
+<li><strong>Recipe import and Fill in with Claude (Anthropic).</strong> If your server's owner has turned it on,
+  what you choose to have read is sent through your server to Anthropic's Claude service: for
+  import, a PDF or text and your aisle names, to make a shopping list; for <strong>Fill in with Claude</strong>,
+  photos of book pages, a PDF, pasted text, or a web page, to fill in a recipe. For a web page, your
+  server fetches the page itself (so that site sees your server's internet address, not your
+  phone's), and your phone then downloads the page's photo, if it has one. Nothing is sent unless
+  you use one of these.</li>
 </ul>
+<p><strong>Sending a recipe.</strong> When you choose <strong>Send as text</strong> or <strong>Send as PDF</strong> on a recipe, the app hands
+it to the app you pick (your email, messages, and so on), and that app sends it. Larder Lists
+doesn't send it anywhere itself, and the people you send it to don't need the app or an account.</p>
 <p>The camera is used only to read barcodes while the scanner is open. Camera pictures aren't saved or
-sent anywhere.</p>
+sent anywhere. A recipe photo is one you choose from your phone's pictures; it's shrunk and stored on
+your server, where only you (or your household, for a household's recipe) can see it.</p>
 <h2>Deleting your account</h2>
 <p>You can delete your account at any time:</p>
 <ul>
@@ -93,7 +101,8 @@ sent anywhere.</p>
 <p>When you delete your account, it's deleted straight away, along with your personal lists, your
 remembered products and your place in any households. Things you share with other people stay with
 them: a household you own passes to its longest-standing other member (or is deleted if you're the
-only one in it), and the lists and aisles you made in a shared household stay with that household.</p>
+only one in it), and the lists, aisles and recipes you made in a shared household stay with that
+household.</p>
 <p>Whoever runs your server may keep backups for a while. For example, the backups described in Larder
 Lists' server instructions are kept for 14 days and then deleted.</p>
 <h2>Children</h2>

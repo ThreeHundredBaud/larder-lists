@@ -43,6 +43,9 @@ class LarderStore private constructor(private val file: File) {
     @Volatile
     var onLocalChange: (() -> Unit)? = null
 
+    /** Recipe photos kept on this phone. */
+    val photos = RecipePhotos(File(file.parentFile, "recipe-photos"))
+
     // ---- Lists -------------------------------------------------------------
 
     /** Creates a list and returns its id. Grocery lists start grouped by aisle. */
@@ -335,6 +338,111 @@ class LarderStore private constructor(private val file: File) {
         return d.products.filterNot { it.id == updated.id } + updated
     }
 
+    // ---- Recipes -------------------------------------------------------------
+
+    /** Saves a new or edited recipe (matched by id). Blank ingredients and steps are left out. */
+    fun saveRecipe(recipe: Recipe) = mutate { d ->
+        val existing = d.recipes.find { it.id == recipe.id }
+        val clean = recipe.copy(
+            title = recipe.title.trim(),
+            ingredients = recipe.ingredients
+                .map { it.copy(name = it.name.trim(), quantity = it.quantity.trim(), note = it.note.trim()) }
+                .filter { it.name.isNotEmpty() },
+            steps = recipe.steps.map { it.trim() }.filter { it.isNotEmpty() },
+            ownerId = existing?.ownerId ?: recipe.ownerId ?: syncUserId,
+            // Photos are changed only through setRecipePhoto and removeRecipePhoto.
+            photo = existing?.photo ?: recipe.photo,
+            photoLocal = existing?.photoLocal ?: recipe.photoLocal,
+            createdAt = existing?.createdAt ?: recipe.createdAt.takeIf { it > 0 } ?: System.currentTimeMillis(),
+        )
+        d.copy(recipes = d.recipes.filterNot { it.id == recipe.id } + clean)
+    }
+
+    fun deleteRecipe(recipeId: String) {
+        mutate({ d -> d.copy(recipes = d.recipes.filterNot { it.id == recipeId }) }) { outbox ->
+            // A photo still waiting to go up would only fail once the recipe is gone.
+            outbox.filterNot { it.collection == Collections.RECIPE_PHOTOS && it.id == recipeId }
+        }
+        photos.removeAll(recipeId)
+    }
+
+    /**
+     * Shrinks a picked picture and makes it the recipe's photo, in the background (so it finishes
+     * even after the edit screen closes). [onError] gets a message if the picture can't be read.
+     */
+    fun attachRecipePhoto(context: Context, recipeId: String, uri: android.net.Uri, onError: (String) -> Unit = {}) {
+        val app = context.applicationContext
+        scope.launch {
+            try {
+                photos.prepare(app, uri, recipeId)
+                setRecipePhoto(recipeId)
+            } catch (e: Exception) {
+                onError(e.message ?: "That picture couldn't be used.")
+            }
+        }
+    }
+
+    /** Call after [RecipePhotos.prepare] has saved a new local photo for the recipe. */
+    fun setRecipePhoto(recipeId: String) {
+        mutate({ d ->
+            d.copy(recipes = d.recipes.map { if (it.id == recipeId) it.copy(photoLocal = true) else it })
+        }) { outbox ->
+            if (syncUserId == null) outbox else enqueue(outbox, Collections.RECIPE_PHOTOS, recipeId, OpKind.UPSERT)
+        }
+    }
+
+    fun removeRecipePhoto(recipeId: String) {
+        val hadServerPhoto = _data.value.recipes.find { it.id == recipeId }?.photo?.isNotBlank() == true
+        mutate({ d ->
+            d.copy(recipes = d.recipes.map { if (it.id == recipeId) it.copy(photo = "", photoLocal = false) else it })
+        }) { outbox ->
+            when {
+                syncUserId == null -> outbox
+                hadServerPhoto -> enqueue(outbox, Collections.RECIPE_PHOTOS, recipeId, OpKind.DELETE)
+                // Never uploaded: just forget the upload.
+                else -> outbox.filterNot { it.collection == Collections.RECIPE_PHOTOS && it.id == recipeId }
+            }
+        }
+        photos.removeAll(recipeId)
+    }
+
+    /**
+     * The server has the photo [op] sent, under [serverName]. If another photo was chosen while it
+     * was uploading, that one stays local and goes up next.
+     */
+    fun recipePhotoUploaded(op: PendingOp, serverName: String) {
+        val current = _data.value.outbox.any { it.collection == op.collection && it.id == op.id && it.seq == op.seq }
+        _data.update { d ->
+            d.copy(recipes = d.recipes.map {
+                if (it.id != op.id) it
+                else if (current) it.copy(photo = serverName, photoLocal = false)
+                else it.copy(photo = serverName)
+            })
+        }
+        if (current) photos.uploaded(op.id, serverName)
+        scheduleSave()
+    }
+
+    /**
+     * Adds some of a recipe's ingredients to a list, filed in the aisles and with the emoji those
+     * names had before. Each item gets a note saying which recipe it's for.
+     */
+    fun addRecipeToList(listId: String, recipe: Recipe, ingredients: List<Ingredient>) {
+        val d = _data.value
+        val list = d.lists.find { it.id == listId } ?: return
+        val aisles = d.categoriesFor(list).map { it.id }.toSet()
+        addItems(listId, ingredients.map { ing ->
+            val key = nameKey(ing.name)
+            NewItem(
+                name = ing.name,
+                quantity = ing.quantity,
+                note = listOf(ing.note, "For ${recipe.title}").filter { it.isNotBlank() }.joinToString(" · "),
+                categoryId = d.itemMemory[key]?.takeIf { it in aisles },
+                icon = d.iconMemory[key].orEmpty(),
+            )
+        })
+    }
+
     // ---- Remembered products -------------------------------------------------
 
     /**
@@ -487,6 +595,9 @@ class LarderStore private constructor(private val file: File) {
             items.sortedBy { if (it.parentId == null) 0 else 1 }
                 .forEach { outbox = enqueue(outbox, Collections.ITEMS, it.id, OpKind.UPSERT) }
             d.products.forEach { outbox = enqueue(outbox, Collections.PRODUCTS, it.id, OpKind.UPSERT) }
+            d.recipes.forEach { outbox = enqueue(outbox, Collections.RECIPES, it.id, OpKind.UPSERT) }
+            d.recipes.filter { it.photoLocal }
+                .forEach { outbox = enqueue(outbox, Collections.RECIPE_PHOTOS, it.id, OpKind.UPSERT) }
 
             d.copy(
                 categories = keptCategories,
@@ -495,6 +606,7 @@ class LarderStore private constructor(private val file: File) {
                 itemMemory = memory,
                 outbox = outbox,
                 products = d.products.map { if (it.ownerId == null) it.copy(ownerId = userId) else it },
+                recipes = d.recipes.map { if (it.ownerId == null) it.copy(ownerId = userId) else it },
             )
         }
         scheduleSave()
@@ -509,6 +621,8 @@ class LarderStore private constructor(private val file: File) {
         items: List<Item>,
         categories: List<Category>,
         products: List<Product>,
+        /** Null when the server doesn't keep recipes yet: the ones on this phone are left alone. */
+        recipes: List<Recipe>? = null,
     ) {
         _data.update { d ->
             fun <T> merge(collection: String, local: List<T>, server: List<T>, id: (T) -> String): List<T> {
@@ -522,6 +636,15 @@ class LarderStore private constructor(private val file: File) {
                 items = merge(Collections.ITEMS, d.items, items) { it.id },
                 categories = merge(Collections.CATEGORIES, d.categories, categories) { it.id },
                 products = merge(Collections.PRODUCTS, d.products, products) { it.id },
+                recipes = if (recipes == null) d.recipes else {
+                    // A photo still waiting to go up (or to be removed) keeps this phone's version of it.
+                    val photoPending = d.outbox.filter { it.collection == Collections.RECIPE_PHOTOS }.map { it.id }.toSet()
+                    val localById = d.recipes.associateBy { it.id }
+                    merge(Collections.RECIPES, d.recipes, recipes) { it.id }.map { r ->
+                        val local = localById[r.id]
+                        if (local != null && r.id in photoPending) r.copy(photo = local.photo, photoLocal = local.photoLocal) else r
+                    }
+                },
             )
         }
         scheduleSave()
@@ -566,6 +689,18 @@ class LarderStore private constructor(private val file: File) {
         saveJob?.cancel()
         _data.value = freshData()
         flush()
+        photos.clear()
+    }
+
+    /** Applies a local change and queues it. [thenQueue] can adjust the outbox afterwards (photo uploads). */
+    private fun mutate(change: (LarderData) -> LarderData, thenQueue: (List<PendingOp>) -> List<PendingOp>) {
+        val signedIn = syncUserId != null
+        _data.update { old ->
+            val new = change(old)
+            if (signedIn) new.copy(outbox = thenQueue(queueChanges(old, new))) else new
+        }
+        scheduleSave()
+        onLocalChange?.invoke()
     }
 
     private fun mutate(change: (LarderData) -> LarderData) {
@@ -602,6 +737,7 @@ class LarderStore private constructor(private val file: File) {
         diff(Collections.CATEGORIES, old.categories, new.categories, deletes = false) { it.id }
         diff(Collections.LISTS, old.lists, new.lists) { it.id }
         diff(Collections.PRODUCTS, old.products, new.products) { it.id }
+        diff(Collections.RECIPES, old.recipes, new.recipes) { it.id }
         // Parents before sub-items, so a parent always reaches the server first. Items of a deleted list
         // aren't deleted one by one: the server removes them with the list, and if it refuses to delete
         // the list, the items must still be there when it comes back.
@@ -749,6 +885,9 @@ class LarderStore private constructor(private val file: File) {
                     })
                 }
             })
+            put("recipes", JSONArray().apply {
+                d.recipes.forEach { r -> put(recipeToJson(r)) }
+            })
             put("households", JSONArray().apply {
                 d.households.forEach { h ->
                     put(JSONObject().put("id", h.id).put("name", h.name).put("ownerId", h.ownerId)
@@ -857,11 +996,54 @@ class LarderStore private constructor(private val file: File) {
                     m.optString("role"), m.optString("name"), m.optString("email"),
                 )
             }
+            val recipes = o.optJSONArray("recipes").objects().map(::recipeFromJson)
             return LarderData(
                 lists, categories, items, memory, icons, outbox,
-                households = households, members = members, products = products,
+                households = households, members = members, products = products, recipes = recipes,
             )
         }
+
+        private fun recipeToJson(r: Recipe): JSONObject = JSONObject().apply {
+            put("id", r.id)
+            put("householdId", r.householdId ?: JSONObject.NULL)
+            put("ownerId", r.ownerId ?: JSONObject.NULL)
+            put("title", r.title)
+            put("icon", r.icon)
+            put("servings", r.servings)
+            put("prepTime", r.prepTime)
+            put("cookTime", r.cookTime)
+            put("ingredients", JSONArray().apply {
+                r.ingredients.forEach { put(JSONObject().put("name", it.name).put("quantity", it.quantity).put("note", it.note)) }
+            })
+            put("steps", JSONArray(r.steps))
+            put("notes", r.notes)
+            put("source", r.source)
+            put("tags", r.tags)
+            put("photo", r.photo)
+            put("photoLocal", r.photoLocal)
+            put("createdAt", r.createdAt)
+        }
+
+        private fun recipeFromJson(r: JSONObject) = Recipe(
+            id = r.getString("id"),
+            householdId = r.nullableString("householdId"),
+            ownerId = r.nullableString("ownerId"),
+            title = r.optString("title"),
+            icon = r.optString("icon"),
+            servings = r.optString("servings"),
+            prepTime = r.optString("prepTime"),
+            cookTime = r.optString("cookTime"),
+            ingredients = r.optJSONArray("ingredients").objects().map {
+                Ingredient(it.optString("name"), it.optString("quantity"), it.optString("note"))
+            },
+            steps = r.optJSONArray("steps").let { a -> if (a == null) emptyList() else (0 until a.length()).map { a.optString(it) } },
+            notes = r.optString("notes"),
+            source = r.optString("source"),
+            tags = r.optString("tags"),
+            photo = r.optString("photo"),
+            photoLocal = r.optBoolean("photoLocal", false),
+            createdAt = r.optLong("createdAt", 0L),
+        )
 
         private fun JSONArray?.objects(): List<JSONObject> =
             if (this == null) emptyList() else (0 until length()).map { getJSONObject(it) }

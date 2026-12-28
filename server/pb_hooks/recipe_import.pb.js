@@ -10,6 +10,11 @@ routerAdd("GET", "/api/larder/features", (e) => {
   const flyers = require(`${__hooks}/flyers_lib.js`).settings();
   return e.json(200, {
     recipeImport: !!$os.getenv("ANTHROPIC_API_KEY"),
+    // Saved recipes (the recipes collection). Older servers don't say this, and the app then keeps
+    // its recipes on the phone until the server is updated.
+    recipes: true,
+    // Reading a recipe from a web page, photos, a PDF or text into the recipe form (recipe_read.pb.js).
+    recipeRead: !!$os.getenv("ANTHROPIC_API_KEY"),
     flyers: flyers.on,
     // What households get unless they choose their own; only for signed-in users, since this
     // address can be read without signing in.

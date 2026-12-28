@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">Larder Lists</string>
+    <!-- Shown in other apps' share menus. -->
+    <string name="share_recipe">Larder Lists recipe</string>
 </resources>

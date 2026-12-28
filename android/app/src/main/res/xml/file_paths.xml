@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Files the app hands to other apps: recipe PDFs made for sending, and the files the camera
+     writes book-page photos into. -->
+<paths>
+    <cache-path name="shared" path="shared/" />
+    <cache-path name="pages" path="pages/" />
+</paths>

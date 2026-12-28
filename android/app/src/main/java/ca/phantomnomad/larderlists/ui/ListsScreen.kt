@@ -65,6 +65,7 @@ fun ListsScreen(
     onDeals: () -> Unit = {},
     /** The list open beside this one on a tablet, shown highlighted. */
     selectedListId: String? = null,
+    onRecipes: () -> Unit = {},
 ) {
     val context = LocalContext.current
     var showNewList by remember { mutableStateOf(false) }
@@ -84,6 +85,9 @@ fun ListsScreen(
                 title = { Text("Larder Lists") },
                 colors = larderBarColors(),
                 actions = {
+                    IconButton(onClick = onRecipes) {
+                        Text("📖", style = MaterialTheme.typography.titleLarge)
+                    }
                     if (hasDeals) {
                         IconButton(onClick = onDeals) {
                             Text("🏷️", style = MaterialTheme.typography.titleLarge)
@@ -146,6 +150,8 @@ fun ListsScreen(
                 items(inventories, key = { it.id }) { list ->
                     ListCard(list, data, selected = list.id == selectedListId, onClick = { onOpen(list.id) })
                 }
+                item(key = "header-recipes") { HomeHeader("Recipes") }
+                item(key = "recipes") { RecipesCard(data.recipes.size, onRecipes) }
             }
         }
     }
@@ -216,6 +222,34 @@ private fun ListCard(list: ShoppingList, data: LarderData, selected: Boolean, on
                 Spacer(Modifier.height(6.dp))
                 ProgressBar(bought.toFloat() / topLevel.size)
             }
+        }
+    }
+}
+
+/** The way into the recipe holder, under the lists. */
+@Composable
+private fun RecipesCard(count: Int, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .cardPiece(CardPiece.SINGLE, MaterialTheme.colorScheme.surfaceContainerLowest)
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        EmojiBadge("📖", size = 40.dp)
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text("Recipes", style = MaterialTheme.typography.titleMedium)
+            Text(
+                when (count) {
+                    0 -> "Keep your recipes here, and send them to anyone"
+                    1 -> "1 recipe"
+                    else -> "$count recipes"
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

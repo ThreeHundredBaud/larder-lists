@@ -3,14 +3,17 @@ package ca.phantomnomad.larderlists.sync
 import ca.phantomnomad.larderlists.data.Category
 import ca.phantomnomad.larderlists.data.Collections
 import ca.phantomnomad.larderlists.data.Household
+import ca.phantomnomad.larderlists.data.Ingredient
 import ca.phantomnomad.larderlists.data.Invite
 import ca.phantomnomad.larderlists.data.Item
 import ca.phantomnomad.larderlists.data.LarderData
 import ca.phantomnomad.larderlists.data.ListType
 import ca.phantomnomad.larderlists.data.Member
 import ca.phantomnomad.larderlists.data.Product
+import ca.phantomnomad.larderlists.data.Recipe
 import ca.phantomnomad.larderlists.data.Share
 import ca.phantomnomad.larderlists.data.ShoppingList
+import org.json.JSONArray
 import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -32,6 +35,7 @@ object Mapping {
         Collections.ITEMS -> data.items.find { it.id == id }?.let { itemBodies(it) }
         Collections.CATEGORIES -> data.categories.find { it.id == id }?.let { categoryBodies(it, userId) }
         Collections.PRODUCTS -> data.products.find { it.id == id }?.let { productBodies(it, userId) }
+        Collections.RECIPES -> data.recipes.find { it.id == id }?.let { recipeBodies(it, userId) }
         else -> null
     }
 
@@ -79,6 +83,28 @@ object Mapping {
             .put("id", p.id)
             .put("owner", p.ownerId ?: userId)
             .put("household", p.householdId ?: "")
+        return Bodies(create, update)
+    }
+
+    /** The photo isn't in here: it goes up as a file on its own (see Collections.RECIPE_PHOTOS). */
+    private fun recipeBodies(r: Recipe, userId: String): Bodies {
+        val update = JSONObject()
+            .put("title", r.title)
+            .put("icon", r.icon)
+            .put("servings", r.servings)
+            .put("prep_time", r.prepTime)
+            .put("cook_time", r.cookTime)
+            .put("ingredients", JSONArray().apply {
+                r.ingredients.forEach { put(JSONObject().put("name", it.name).put("quantity", it.quantity).put("note", it.note)) }
+            })
+            .put("steps", JSONArray(r.steps))
+            .put("notes", r.notes)
+            .put("source", r.source)
+            .put("tags", r.tags)
+        val create = JSONObject(update.toString())
+            .put("id", r.id)
+            .put("owner", r.ownerId ?: userId)
+            .put("household", r.householdId ?: "")
         return Bodies(create, update)
     }
 
@@ -134,6 +160,32 @@ object Mapping {
         lastPriceCents = o.optLong("last_price_cents", 0L).takeIf { it > 0 },
         lastPriceAt = parseDate(o.optString("last_price_at")).takeIf { it > 0 },
     )
+
+    fun recipeFrom(o: JSONObject): Recipe {
+        val ingredients = o.optJSONArray("ingredients") ?: JSONArray()
+        val steps = o.optJSONArray("steps") ?: JSONArray()
+        return Recipe(
+            id = o.getString("id"),
+            householdId = o.optString("household").ifBlank { null },
+            ownerId = o.optString("owner").ifBlank { null },
+            title = o.optString("title"),
+            icon = o.optString("icon"),
+            servings = o.optString("servings"),
+            prepTime = o.optString("prep_time"),
+            cookTime = o.optString("cook_time"),
+            ingredients = (0 until ingredients.length()).mapNotNull { i ->
+                ingredients.optJSONObject(i)?.let {
+                    Ingredient(it.optString("name"), it.optString("quantity"), it.optString("note"))
+                }
+            },
+            steps = (0 until steps.length()).map { steps.optString(it) },
+            notes = o.optString("notes"),
+            source = o.optString("source"),
+            tags = o.optString("tags"),
+            photo = o.optString("photo"),
+            createdAt = parseDate(o.optString("created")),
+        )
+    }
 
     fun categoryFrom(o: JSONObject) = Category(
         id = o.getString("id"),

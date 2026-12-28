@@ -4,7 +4,9 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.net.Uri
 import android.os.BatteryManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -21,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.key
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -32,6 +35,13 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import ca.phantomnomad.larderlists.data.AppSettings
 import ca.phantomnomad.larderlists.ui.NoListOpenPane
+import ca.phantomnomad.larderlists.ui.NoRecipeOpenPane
+import ca.phantomnomad.larderlists.ui.RecipeReadScreen
+import ca.phantomnomad.larderlists.ui.SharedRecipe
+import ca.phantomnomad.larderlists.ui.firstUrlIn
+import ca.phantomnomad.larderlists.ui.RecipeEditScreen
+import ca.phantomnomad.larderlists.ui.RecipeScreen
+import ca.phantomnomad.larderlists.ui.RecipesScreen
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -60,11 +70,16 @@ class MainActivity : ComponentActivity() {
     private val engine by lazy { SyncEngine.get(this) }
     private val dealsStore by lazy { DealsStore.get(this) }
 
+    /** A recipe shared in from another app (a web page, photos, a PDF), waiting to be read. */
+    private val incoming = mutableStateOf<SharedRecipe?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         // The title bars are always green, so status bar icons are always light.
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
+        // Only a fresh start: after a rotation the share has already been handled.
+        if (savedInstanceState == null) incoming.value = sharedRecipe(intent)
         setContent {
             val settings = remember { AppSettings.get(this) }
             val textScale by settings.textScale.collectAsState()
@@ -76,11 +91,47 @@ class MainActivity : ComponentActivity() {
             )
             WithTextScale(textScale) {
                 LarderListsTheme {
-                    LarderApp(store, engine, dealsStore)
+                    LarderApp(store, engine, dealsStore, incoming.value, onIncomingHandled = { incoming.value = null })
                 }
             }
         }
     }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        sharedRecipe(intent)?.let { incoming.value = it }
+    }
+
+    /** What another app shared with Larder Lists, if anything. */
+    private fun sharedRecipe(intent: Intent?): SharedRecipe? {
+        if (intent == null) return null
+        val type = intent.type.orEmpty()
+        return when (intent.action) {
+            Intent.ACTION_SEND -> when {
+                type.startsWith("image/") -> intent.streamUri()?.let { SharedRecipe(pages = listOf(it)) }
+                type == "application/pdf" -> intent.streamUri()?.let { SharedRecipe(pdf = it) }
+                else -> {
+                    val text = intent.getStringExtra(Intent.EXTRA_TEXT).orEmpty()
+                    val url = firstUrlIn(text)
+                    when {
+                        url != null -> SharedRecipe(url = url)
+                        text.isNotBlank() -> SharedRecipe(text = text)
+                        else -> null
+                    }
+                }
+            }
+            Intent.ACTION_SEND_MULTIPLE -> intent.streamUris().takeIf { it.isNotEmpty() }?.let { SharedRecipe(pages = it) }
+            else -> null
+        }
+    }
+
+    private fun Intent.streamUri(): Uri? =
+        if (Build.VERSION.SDK_INT >= 33) getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
+        else @Suppress("DEPRECATION") getParcelableExtra(Intent.EXTRA_STREAM)
+
+    private fun Intent.streamUris(): List<Uri> =
+        (if (Build.VERSION.SDK_INT >= 33) getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri::class.java)
+        else @Suppress("DEPRECATION") getParcelableArrayListExtra(Intent.EXTRA_STREAM)).orEmpty()
 
     override fun onStart() {
         super.onStart()
@@ -146,11 +197,20 @@ private fun isCharging(watch: Boolean): Boolean {
 /** Screens this wide (a tablet in landscape) show the lists and the open list side by side. */
 private const val TwoPaneMinWidthDp = 840
 
+/** editingRecipeId for a recipe that doesn't exist yet. */
+private const val NEW_RECIPE = "new"
+
 /** Width of the lists pane in the side-by-side layout. */
 private val ListsPaneWidth = 360.dp
 
 @Composable
-fun LarderApp(store: LarderStore, engine: SyncEngine, dealsStore: DealsStore) {
+fun LarderApp(
+    store: LarderStore,
+    engine: SyncEngine,
+    dealsStore: DealsStore,
+    incoming: SharedRecipe? = null,
+    onIncomingHandled: () -> Unit = {},
+) {
     val data by store.data.collectAsState()
     val deals by dealsStore.deals.collectAsState()
     var showDeals by rememberSaveable { mutableStateOf(false) }
@@ -166,9 +226,37 @@ fun LarderApp(store: LarderStore, engine: SyncEngine, dealsStore: DealsStore) {
     var showAisles by rememberSaveable { mutableStateOf(false) }
     var showImport by rememberSaveable { mutableStateOf(false) }
     var showScan by rememberSaveable { mutableStateOf(false) }
+    var showRecipes by rememberSaveable { mutableStateOf(false) }
+    var openRecipeId by rememberSaveable { mutableStateOf<String?>(null) }
+    // The recipe being edited, or NEW_RECIPE for a new one.
+    var editingRecipeId by rememberSaveable { mutableStateOf<String?>(null) }
+    val recipesOnServer by engine.recipesOnServer.collectAsState()
+    val canRead by engine.recipeRead.collectAsState()
+    // "Fill in with Claude": open, and what it should start with (something shared in).
+    var showReader by remember { mutableStateOf(false) }
+    var readerInput by remember { mutableStateOf<SharedRecipe?>(null) }
+    // What Claude read, waiting in the recipe form to be checked and saved.
+    var recipeDraft by remember { mutableStateOf<Pair<ca.phantomnomad.larderlists.data.Recipe, Uri?>?>(null) }
+    LaunchedEffect(incoming) {
+        if (incoming != null) {
+            readerInput = incoming
+            showReader = true
+            showDeals = false
+            openFlyerId = null
+            openHouseholdId = null
+            showAccount = false
+            showRemembered = false
+            showRecipes = true
+            openRecipeId = null
+            editingRecipeId = null
+            onIncomingHandled()
+        }
+    }
+    val session by engine.session.collectAsState()
     val canImport by engine.recipeImport.collectAsState()
     val notice by engine.notice.collectAsState()
     val openList = openListId?.let { id -> data.lists.find { it.id == id } }
+    val openRecipe = openRecipeId?.let { id -> data.recipes.find { it.id == id } }
     val wide = LocalConfiguration.current.screenWidthDp >= TwoPaneMinWidthDp
 
     val listScreen: @Composable (ShoppingList) -> Unit = { list ->
@@ -200,7 +288,45 @@ fun LarderApp(store: LarderStore, engine: SyncEngine, dealsStore: DealsStore) {
             hasDeals = deals.on && deals.deals.isNotEmpty(),
             onDeals = { showDeals = true },
             selectedListId = selected,
+            onRecipes = { showRecipes = true },
         )
+    }
+    val recipesScreen: @Composable (String?) -> Unit = { selected ->
+        RecipesScreen(
+            data = data,
+            store = store,
+            onBack = {
+                showRecipes = false
+                openRecipeId = null
+            },
+            onOpen = { openRecipeId = it },
+            onNew = {
+                recipeDraft = null
+                editingRecipeId = NEW_RECIPE
+            },
+            onFillIn = if (canRead && session != null) {
+                {
+                    readerInput = null
+                    showReader = true
+                }
+            } else null,
+            selectedId = selected,
+            serverNote = if (session != null && !recipesOnServer) {
+                "Your Larder server needs an update before recipes can be shared with your household. " +
+                    "Until then they're kept on this phone, and they'll go up once it's updated."
+            } else null,
+        )
+    }
+    val recipeScreen: @Composable (ca.phantomnomad.larderlists.data.Recipe) -> Unit = { recipe ->
+        key(recipe.id) {
+            RecipeScreen(
+                data = data,
+                store = store,
+                recipe = recipe,
+                onBack = { openRecipeId = null },
+                onEdit = { editingRecipeId = recipe.id },
+            )
+        }
     }
 
     when {
@@ -245,6 +371,75 @@ fun LarderApp(store: LarderStore, engine: SyncEngine, dealsStore: DealsStore) {
                 onlyStore = dealsPickedStore,
                 onStoreChange = { dealsPickedStore = it },
             )
+        }
+
+        editingRecipeId != null -> {
+            BackHandler {
+                editingRecipeId = null
+                recipeDraft = null
+            }
+            val existing = editingRecipeId.takeIf { it != NEW_RECIPE }?.let { id -> data.recipes.find { it.id == id } }
+            key(editingRecipeId, recipeDraft) {
+                RecipeEditScreen(
+                    data = data,
+                    store = store,
+                    existing = existing,
+                    draft = recipeDraft?.first.takeIf { existing == null },
+                    draftPhoto = recipeDraft?.second.takeIf { existing == null },
+                    onDone = {
+                        editingRecipeId = null
+                        recipeDraft = null
+                    },
+                    onSaved = { id ->
+                        editingRecipeId = null
+                        recipeDraft = null
+                        openRecipeId = id
+                    },
+                )
+            }
+        }
+
+        showReader -> {
+            BackHandler { showReader = false }
+            key(readerInput) {
+                RecipeReadScreen(
+                    engine = engine,
+                    shared = readerInput,
+                    onBack = {
+                        showReader = false
+                        readerInput = null
+                    },
+                    onRead = { recipe, photo ->
+                        showReader = false
+                        readerInput = null
+                        recipeDraft = recipe to photo
+                        editingRecipeId = NEW_RECIPE
+                    },
+                )
+            }
+        }
+
+        showRecipes && wide -> {
+            BackHandler {
+                if (openRecipe != null) openRecipeId = null else showRecipes = false
+            }
+            Row(Modifier.fillMaxSize()) {
+                Box(Modifier.width(ListsPaneWidth).fillMaxHeight()) { recipesScreen(openRecipe?.id) }
+                VerticalDivider()
+                Box(Modifier.weight(1f).fillMaxHeight()) {
+                    if (openRecipe != null) recipeScreen(openRecipe) else NoRecipeOpenPane()
+                }
+            }
+        }
+
+        showRecipes && openRecipe != null -> {
+            BackHandler { openRecipeId = null }
+            recipeScreen(openRecipe)
+        }
+
+        showRecipes -> {
+            BackHandler { showRecipes = false }
+            recipesScreen(null)
         }
 
         showRemembered -> {
