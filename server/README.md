@@ -62,6 +62,9 @@ To restore: `gpg -d larder-DATE.tar.gz.gpg | tar -xz`, stop the container, put `
 | `pb_migrations/` | Creates the collections and their access rules on first start |
 | `pb_hooks/larder.pb.js` | Adds a household owner as member, seeds default aisle categories, and turns invites into memberships/shares |
 | `pb_hooks/invites_lib.js` | Helper code shared by the hooks |
+| `pb_hooks/recipe_read.pb.js` | Fill in with Claude: reads a recipe from a web page, page photos, a PDF or text |
+| `pb_hooks/web.pb.js` | Support for the web app (fresh copies after updates; a recipe web page's photo) |
+| `pb_public/` | The web app, served at `/` |
 
 ## Status
 
@@ -108,7 +111,9 @@ With an Anthropic API key, the app can turn a recipe PDF or pasted recipe text i
 3. Apply it: `docker compose up -d` (a restart doesn't re-read `.env`; `up -d` recreates the container with the new settings).
 4. Try it without the app: `LARDER_EMAIL=you@example.com ./test-import.sh recipes.pdf`
 
-Leave `ANTHROPIC_API_KEY` unset and the app hides the import option.
+The same key also turns on **Fill in with Claude** for recipes (in the app and on the web): Claude reads a recipe from a web page, photos of book pages, a PDF or pasted text into the recipe form. For a web page, the server fetches the page itself (public addresses only).
+
+Leave `ANTHROPIC_API_KEY` unset and the app hides the import option and Fill in with Claude.
 
 ## Store fliers (optional, unofficial)
 
@@ -147,11 +152,15 @@ After that it refreshes every six hours, and fetches a postal code a household h
 15 minutes. To turn fliers off, set `LARDER_FLYERS=off` and recreate the container; phones drop their
 deals the next time they open.
 
-## Web pages: front page, privacy policy, account deletion
+## The web app
 
-The server shows three simple pages (used by the app and needed for app stores):
+Open the server's address in a browser (for example `https://larder.example.com`) to use Larder Lists on a computer: sign in with your app email and password to see your lists and recipes, tick things off, add items, and add, edit, print or email recipes, with Fill in with Claude for pasting a recipe from a web page. Changes show up straight away on phones, and the other way round. It's plain HTML and JavaScript in `pb_public/`, with nothing to build: after `git pull`, restart the container.
 
-- `/` — what this server is, and links to the others
+## Web pages: sign-in page, privacy policy, account deletion
+
+The server shows these pages (used by the app and needed for app stores):
+
+- `/` — the web app's sign-in page: what this server is, and links to the others
 - `/privacy` — the privacy policy (built from `docs/PRIVACY.md`; after changing that file, run
   `python3 tools/make_privacy_page.py`)
 - `/delete-account` — lets someone delete their account without the app

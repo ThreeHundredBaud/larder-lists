@@ -38,6 +38,10 @@ Each server has its own copy of this policy at `/privacy` (for example
 Your phone keeps a copy of your lists, your recipes and their photos, and this week's flier deals so
 the app works without a signal, plus a sign-in key for your server. These are removed when you sign out or uninstall the app.
 
+If you use Larder Lists in a web browser (your server's own address), the browser keeps your
+sign-in key until you sign out. Your lists and recipes are shown from your server and aren't kept in
+the browser.
+
 ## What leaves your server or phone
 
 Larder Lists only talks to other services for these features, and only when they're used:
