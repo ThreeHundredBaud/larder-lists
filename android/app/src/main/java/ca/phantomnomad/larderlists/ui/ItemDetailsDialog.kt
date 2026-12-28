@@ -83,6 +83,8 @@ fun ItemDetailsDialog(
     trackPrices: Boolean = false,
     /** "Last time: $6.49", shown under the price field. */
     lastPrice: (String) -> String? = { null },
+    /** Barcodes (UPC/EAN) your household has scanned for this name, shown at the bottom. */
+    barcodes: List<String> = emptyList(),
     onDismiss: () -> Unit,
     onSave: (ItemDetails) -> Unit,
     onDelete: (() -> Unit)?,
@@ -258,6 +260,18 @@ fun ItemDetailsDialog(
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
+
+                // Selectable, so a code can be copied (to look it up, or to type into another app).
+                if (barcodes.isNotEmpty()) {
+                    androidx.compose.foundation.text.selection.SelectionContainer {
+                        Text(
+                            (if (barcodes.size == 1) "Barcode " else "Barcodes ") + barcodes.joinToString(", "),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = 8.dp),
+                        )
+                    }
+                }
             }
         },
         confirmButton = {
@@ -372,3 +386,4 @@ private fun SubItemLine(name: String, onRemove: () -> Unit) {
         }
     }
 }
+
