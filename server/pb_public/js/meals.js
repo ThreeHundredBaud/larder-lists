@@ -38,7 +38,8 @@ export function mealIdeasPage() {
       return;
     }
     fill(controls,
-      h("p", { class: "muted" }, "Claude suggests meals made mostly from what you have, assuming basics like salt, oil and flour."),
+      h("p", { class: "muted" }, "Claude suggests meals made mostly from what you have. It assumes pantry basics (salt, oil, flour, rice, pasta, spices) " +
+        "and fridge staples (onions, garlic, tomatoes, lettuce, sauces, dips and dressings) are in the kitchen too."),
       h("p", { class: "label" }, "Meal"), chips(MEALS, state.meal, (v) => { state.meal = v; }),
       h("p", { class: "label" }, "How long"), chips(TIMES, state.time, (v) => { state.time = v; }),
       invs.length > 1 ? [
