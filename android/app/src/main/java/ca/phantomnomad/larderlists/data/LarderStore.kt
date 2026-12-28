@@ -281,6 +281,7 @@ class LarderStore private constructor(private val file: File) {
         categoryId: String?,
         priceCents: Long?,
         quantity: String = "",
+        note: String = "",
     ): String {
         val id = Ids.newId()
         mutate { d ->
@@ -292,6 +293,7 @@ class LarderStore private constructor(private val file: File) {
                 parentId = null,
                 name = name.trim(),
                 quantity = quantity,
+                note = note,
                 categoryId = categoryId,
                 done = true,
                 sortOrder = order,
@@ -465,7 +467,7 @@ class LarderStore private constructor(private val file: File) {
      * Scanned into an inventory: one more of it if an item of that name is already there, otherwise
      * a new item. Returns the item's id and the item as it was before (null if it's new), for Undo.
      */
-    fun stockAdd(listId: String, name: String, code: String, icon: String, categoryId: String?): Pair<String, Item?> {
+    fun stockAdd(listId: String, name: String, code: String, icon: String, categoryId: String?, note: String = ""): Pair<String, Item?> {
         val key = nameKey(name)
         val before = _data.value.items.find {
             it.listId == listId && it.parentId == null && nameKey(it.name) == key && Inventory.count(it) != null
@@ -483,6 +485,7 @@ class LarderStore private constructor(private val file: File) {
                     listId = listId,
                     parentId = null,
                     name = name.trim(),
+                    note = note,
                     categoryId = categoryId,
                     sortOrder = order,
                     icon = icon,
