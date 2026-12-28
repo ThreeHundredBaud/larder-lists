@@ -128,7 +128,11 @@ export function childrenOf(itemId) {
 
 /** Aisle sections for a list, like the phone: unfiled items first, then each aisle in order. */
 export function sections(list) {
-  const items = topLevel(list.id);
+  let items = topLevel(list.id);
+  // Pantries and freezers read A to Z.
+  if (list.type === "inventory") {
+    items = [...items].sort((a, b) => a.name.trim().localeCompare(b.name.trim(), undefined, { sensitivity: "base" }) || (a.sort_order || 0) - (b.sort_order || 0));
+  }
   if (!list.group_by_category) return items.length ? [{ title: null, category: null, items }] : [];
   const cats = categoriesFor(list);
   const known = new Set(cats.map((c) => c.id));
@@ -374,6 +378,11 @@ export async function deleteRecipe(recipe) {
   await pb.remove("recipes", recipe.id);
   store.recipes.delete(recipe.id);
   changed();
+}
+
+/** Meal ideas from what's on hand: { items: [{ name, quantity, where }], meal, time, avoid }. */
+export async function mealIdeas(body) {
+  return pb.send("POST", "/api/larder/meal-ideas", body);
 }
 
 /** Has Claude read a recipe: { url } or { images: [base64…] } or { pdf } or { text }. */

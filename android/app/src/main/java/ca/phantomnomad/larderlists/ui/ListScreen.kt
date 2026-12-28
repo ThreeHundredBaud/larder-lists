@@ -109,7 +109,8 @@ fun ListScreen(
         .groupBy({ it.first }, { it.second })
         .mapValues { (_, kids) -> kids.sortedBy { it.sortOrder } }
     val categories = data.categoriesFor(list)
-    val sections = buildSections(topLevel, categories, list.groupByCategory)
+    // Pantries and freezers read A to Z, so things are easy to find.
+    val sections = buildSections(topLevel, categories, list.groupByCategory, alphabetical = list.isInventory)
 
     /** Aisle for a name: what this household filed it under before, else the built-in word list. */
     fun suggestAisle(name: String): String? {

@@ -69,6 +69,8 @@ fun ListsScreen(
     onRecipes: () -> Unit = {},
     /** Where a new list goes unless you choose otherwise. */
     defaultHouseholdId: String? = null,
+    /** "Meal ideas" from what's on hand, when the server can do it. */
+    onMealIdeas: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     var showNewList by remember { mutableStateOf(false) }
@@ -144,6 +146,7 @@ fun ListsScreen(
                 if (inventories.isNotEmpty()) {
                     item(key = "header-inventory") {
                         HomeHeader("On hand") {
+                            if (onMealIdeas != null) TextButton(onClick = onMealIdeas) { Text("🍳 Meal ideas") }
                             TextButton(onClick = {
                                 sendText(context, "What's on hand", ListText.ofAll("What's on hand", inventories, data))
                             }) { Text("Send all") }

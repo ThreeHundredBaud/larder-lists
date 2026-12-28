@@ -15,6 +15,8 @@ routerAdd("GET", "/api/larder/features", (e) => {
     recipes: true,
     // Reading a recipe from a web page, photos, a PDF or text into the recipe form (recipe_read.pb.js).
     recipeRead: !!$os.getenv("ANTHROPIC_API_KEY"),
+    // Meal ideas from what's in your pantry and freezer (meal_ideas.pb.js).
+    mealIdeas: !!$os.getenv("ANTHROPIC_API_KEY"),
     flyers: flyers.on,
     // Who runs this server, for the web app's sign-in page (the same as the old front page showed).
     contact: ($os.getenv("LARDER_CONTACT") || "").trim().replace(/[^A-Za-z0-9.@+_-]/g, ""),

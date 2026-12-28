@@ -33,7 +33,8 @@ object ListText {
         for ((aisle, items) in sections) {
             append('\n')
             if (aisle.isNotEmpty()) append(aisle).append(":\n")
-            for (item in items.sortedBy { it.sortOrder }) {
+            val ordered = if (list.isInventory) items.sortedBy { it.name.trim().lowercase() } else items.sortedBy { it.sortOrder }
+            for (item in ordered) {
                 append(line(item, list))
                 for (kid in data.items.filter { it.parentId == item.id }.sortedBy { it.sortOrder }) {
                     append("    ").append(line(kid, list))

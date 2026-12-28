@@ -152,6 +152,8 @@ class PocketBase(baseUrl: String, private val http: OkHttpClient = defaultClient
 
     fun readRecipe(body: JSONObject): JSONObject = request("POST", "/api/larder/read-recipe", body, slowHttp)
 
+    fun mealIdeas(body: JSONObject): JSONObject = request("POST", "/api/larder/meal-ideas", body, slowHttp)
+
     /** Downloads a picture from the web (a recipe page's photo). Null if it isn't one. */
     fun downloadPicture(url: String, maxBytes: Int = 15 * 1024 * 1024): ByteArray? {
         http.newCall(Request.Builder().url(url).build()).execute().use { response ->

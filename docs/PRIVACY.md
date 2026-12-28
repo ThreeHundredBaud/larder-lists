@@ -54,10 +54,11 @@ Larder Lists only talks to other services for these features, and only when they
   code (the server's own, or your household's) to Flipp to fetch the local fliers. When you open a
   flier or a product picture in the app, your phone loads the pictures from Flipp's image server,
   which sees your phone's internet address.
-- **Recipe import and Fill in with Claude (Anthropic).** If your server's owner has turned it on,
+- **Recipe import, Fill in with Claude and Meal ideas (Anthropic).** If your server's owner has turned it on,
   what you choose to have read is sent through your server to Anthropic's Claude service: for
   import, a PDF or text and your aisle names, to make a shopping list; for **Fill in with Claude**,
-  photos of book pages, a PDF, pasted text, or a web page, to fill in a recipe. For a web page, your
+  photos of book pages, a PDF, pasted text, or a web page, to fill in a recipe; for **Meal ideas**,
+  the names and amounts of the things in your pantry and freezer lists, to suggest meals. For a web page, your
   server fetches the page itself (so that site sees your server's internet address, not your
   phone's), and your phone then downloads the page's photo, if it has one. Nothing is sent unless
   you use one of these.

@@ -303,3 +303,16 @@ main { padding: 20px; }
 /* The default household picker under the lists. */
 .default-household { margin-top: 28px; max-width: 420px; }
 .default-household:empty { display: none; }
+
+/* Meal ideas */
+.group-row { display: flex; align-items: baseline; justify-content: space-between; margin: 14px 4px 2px; }
+.group-row .group { margin: 0; }
+.idea { padding: 12px 16px 16px; }
+.idea-head { display: flex; align-items: center; gap: 14px; width: 100%; background: none; border: 0; padding: 0; text-align: left; font-weight: 400; color: inherit; }
+.idea-head .title { display: block; font-weight: 600; font-size: 17px; }
+.idea-head .muted { display: block; }
+.idea .uses { color: var(--green); margin: 4px 0 0; }
+.idea .need { color: var(--accent); margin: 4px 0 0; }
+.idea-recipe { margin: 12px 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 24px; }
+.idea-recipe ul { padding-left: 20px; }
+@media (max-width: 700px) { .idea-recipe { grid-template-columns: minmax(0, 1fr); } }

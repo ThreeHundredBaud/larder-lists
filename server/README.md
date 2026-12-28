@@ -63,6 +63,7 @@ To restore: `gpg -d larder-DATE.tar.gz.gpg | tar -xz`, stop the container, put `
 | `pb_hooks/larder.pb.js` | Adds a household owner as member, seeds default aisle categories, and turns invites into memberships/shares |
 | `pb_hooks/invites_lib.js` | Helper code shared by the hooks |
 | `pb_hooks/recipe_read.pb.js` | Fill in with Claude: reads a recipe from a web page, page photos, a PDF or text |
+| `pb_hooks/meal_ideas.pb.js` | Meal ideas from what's in your pantry and freezer |
 | `pb_hooks/web.pb.js` | Support for the web app (fresh copies after updates; a recipe web page's photo) |
 | `pb_public/` | The web app, served at `/` |
 
@@ -111,7 +112,7 @@ With an Anthropic API key, the app can turn a recipe PDF or pasted recipe text i
 3. Apply it: `docker compose up -d` (a restart doesn't re-read `.env`; `up -d` recreates the container with the new settings).
 4. Try it without the app: `LARDER_EMAIL=you@example.com ./test-import.sh recipes.pdf`
 
-The same key also turns on **Fill in with Claude** for recipes (in the app and on the web): Claude reads a recipe from a web page, photos of book pages, a PDF or pasted text into the recipe form. For a web page, the server fetches the page itself (public addresses only).
+The same key also turns on **Meal ideas** (dinner, lunch or breakfast ideas within a chosen time, made mostly from what's in your pantry and freezer lists) and **Fill in with Claude** for recipes (in the app and on the web): Claude reads a recipe from a web page, photos of book pages, a PDF or pasted text into the recipe form. For a web page, the server fetches the page itself (public addresses only).
 
 Leave `ANTHROPIC_API_KEY` unset and the app hides the import option and Fill in with Claude.
 

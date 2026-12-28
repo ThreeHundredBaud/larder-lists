@@ -150,6 +150,22 @@ data class Recipe(
     val hasPhoto: Boolean get() = photoLocal || photo.isNotBlank()
 }
 
+/** A meal Claude suggested from what's on hand, with its recipe. */
+data class MealIdea(
+    val title: String,
+    val emoji: String,
+    val summary: String,
+    val totalTime: String,
+    val servings: String,
+    /** The on-hand items it uses. */
+    val uses: List<String>,
+    /** What you'd need to buy for it. */
+    val alsoNeed: List<String>,
+    val ingredients: List<Ingredient>,
+    val steps: List<String>,
+    val tags: List<String>,
+)
+
 /** One line of a shopping list Claude made from a recipe, before the user reviews it. */
 data class ImportedItem(
     val name: String,

@@ -5,6 +5,7 @@ import { h, fill, errorText, hideOldToast } from "./dom.js";
 import { store, load, reset, onChange } from "./data.js";
 import { listsPage, listPage } from "./lists.js";
 import { recipesPage, recipePage, recipeEditPage, recipeReadPage } from "./recipes.js";
+import { mealIdeasPage } from "./meals.js";
 
 const root = document.getElementById("app");
 let current = null; // the page showing: { el, update(), destroy() }
@@ -19,10 +20,11 @@ const routes = [
   [/^#\/recipes\/read$/, () => recipeReadPage()],
   [/^#\/recipe\/([a-z0-9]+)$/, (id) => recipePage(id)],
   [/^#\/recipe\/([a-z0-9]+)\/edit$/, (id) => recipeEditPage(id)],
+  [/^#\/meal-ideas$/, () => mealIdeasPage()],
 ];
 
 function section() {
-  return location.hash.startsWith("#/recipe") ? "recipes" : "lists";
+  return location.hash.startsWith("#/recipe") || location.hash.startsWith("#/meal") ? "recipes" : "lists";
 }
 
 function route() {
