@@ -202,6 +202,7 @@ object Mapping {
         ownerId = o.optString("owner"),
         postalCode = o.optString("postal_code"),
         flyerStores = o.optString("flyer_stores"),
+        createdAt = parseDate(o.optString("created")),
     )
 
     fun memberFrom(o: JSONObject) = Member(

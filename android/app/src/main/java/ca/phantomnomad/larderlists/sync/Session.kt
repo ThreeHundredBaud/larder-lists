@@ -10,6 +10,8 @@ data class SessionInfo(
     val email: String,
     val name: String,
     val verified: Boolean,
+    /** Your chosen default household (on your account on the server), or blank for none chosen. */
+    val defaultHouseholdId: String = "",
 )
 
 class SessionStore(context: Context) {
@@ -24,6 +26,7 @@ class SessionStore(context: Context) {
             email = prefs.getString("email", "") ?: "",
             name = prefs.getString("name", "") ?: "",
             verified = prefs.getBoolean("verified", false),
+            defaultHouseholdId = prefs.getString("defaultHousehold", "") ?: "",
         )
     }
 
@@ -35,6 +38,7 @@ class SessionStore(context: Context) {
             .putString("email", s.email)
             .putString("name", s.name)
             .putBoolean("verified", s.verified)
+            .putString("defaultHousehold", s.defaultHouseholdId)
             .apply()
     }
 

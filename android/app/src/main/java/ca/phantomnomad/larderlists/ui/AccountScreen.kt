@@ -51,6 +51,8 @@ import androidx.compose.ui.unit.dp
 import ca.phantomnomad.larderlists.R
 import ca.phantomnomad.larderlists.data.AppSettings
 import ca.phantomnomad.larderlists.data.LarderData
+import ca.phantomnomad.larderlists.data.defaultHouseholdFor
+import ca.phantomnomad.larderlists.data.householdsOf
 import ca.phantomnomad.larderlists.sync.ApiException
 import ca.phantomnomad.larderlists.sync.PocketBase
 import ca.phantomnomad.larderlists.sync.SessionInfo
@@ -423,7 +425,9 @@ private fun SignInForm(engine: SyncEngine) {
 @Composable
 private fun HouseholdsSection(engine: SyncEngine, data: LarderData, me: String, onOpen: (String) -> Unit) {
     var creating by remember { mutableStateOf(false) }
-    val mine = data.households.filter { h -> data.members.any { it.householdId == h.id && it.userId == me } }
+    val mine = data.householdsOf(me)
+    val session by engine.session.collectAsState()
+    val defaultId = data.defaultHouseholdFor(me, session?.defaultHouseholdId)
 
     Spacer(Modifier.height(16.dp))
     Text("Households", style = MaterialTheme.typography.titleMedium)
@@ -448,9 +452,13 @@ private fun HouseholdsSection(engine: SyncEngine, data: LarderData, me: String, 
             EmojiBadge("🏡", size = 40.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(household.name, style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "$people ${if (people == 1) "person" else "people"} · $lists ${if (lists == 1) "list" else "lists"}",
+                    household.name + if (mine.size > 1 && household.id == defaultId) "  ⭐" else "",
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    "$people ${if (people == 1) "person" else "people"} · $lists ${if (lists == 1) "list" else "lists"}" +
+                        if (mine.size > 1 && household.id == defaultId) " · Default" else "",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

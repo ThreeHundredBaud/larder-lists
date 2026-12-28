@@ -4,7 +4,7 @@ import { h, fill, dialog, confirmBox, toast, errorText, plural } from "./dom.js"
 import {
   store, allLists, householdName, myHouseholds, categoriesFor, sections, childrenOf, topLevel, itemsOf,
   checkState, inventoryCount, createList, renameList, deleteList, addItem, updateItem, toggle, deleteItem,
-  restoreItems, clearDone, changeCount,
+  restoreItems, clearDone, changeCount, defaultHousehold, setDefaultHousehold,
 } from "./data.js";
 
 export const TYPES = [
@@ -57,7 +57,7 @@ async function newList() {
   const households = myHouseholds();
   const name = h("input", { placeholder: "Groceries", maxlength: 100 });
   let type = "grocery";
-  let household = households[0]?.id || "";
+  let household = defaultHousehold();
   const choose = (groupName, options, value, set) =>
     h("div", { class: "choices" }, options.map(([v, label]) =>
       h("label", { class: "choice" },
@@ -94,12 +94,35 @@ async function newList() {
 
 export function listsPage() {
   const body = h("div", { class: "cards" });
+  const defaultBox = h("div", { class: "default-household" });
   const el = h("div", { class: "page narrow" },
     h("div", { class: "page-head" },
       h("h1", null, "Lists"),
       h("button", { class: "primary", onclick: newList }, "+ New list")),
-    body);
+    body,
+    defaultBox);
+  const renderDefault = () => {
+    const households = myHouseholds();
+    if (households.length < 2) return fill(defaultBox);
+    const current = defaultHousehold();
+    const select = h("select", {
+      "aria-label": "Default household",
+      onchange: async () => {
+        try {
+          await setDefaultHousehold(select.value);
+          toast(`New lists and recipes now go to ${householdName(select.value)} unless you choose otherwise.`);
+        } catch (err) {
+          select.value = current;
+          toast(errorText(err));
+        }
+      },
+    }, households.map((x) => h("option", { value: x.id, selected: x.id === current }, `🏡 ${x.name}`)));
+    fill(defaultBox,
+      h("label", null, "⭐ Default household", select),
+      h("p", { class: "muted small" }, "New lists and recipes go here unless you choose otherwise, and the phone app follows it too."));
+  };
   const update = () => {
+    renderDefault();
     const lists = allLists();
     if (!lists.length) {
       fill(body, h("div", { class: "empty" },

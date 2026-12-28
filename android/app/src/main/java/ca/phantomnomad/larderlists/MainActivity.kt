@@ -62,6 +62,7 @@ import ca.phantomnomad.larderlists.ui.FlyerScreen
 import ca.phantomnomad.larderlists.ui.RememberedScreen
 import ca.phantomnomad.larderlists.data.DealsStore
 import ca.phantomnomad.larderlists.data.ShoppingList
+import ca.phantomnomad.larderlists.data.defaultHouseholdFor
 import ca.phantomnomad.larderlists.ui.theme.LarderListsTheme
 
 class MainActivity : ComponentActivity() {
@@ -257,6 +258,7 @@ fun LarderApp(
     val notice by engine.notice.collectAsState()
     val openList = openListId?.let { id -> data.lists.find { it.id == id } }
     val openRecipe = openRecipeId?.let { id -> data.recipes.find { it.id == id } }
+    val defaultHousehold = data.defaultHouseholdFor(session?.userId, session?.defaultHouseholdId)
     val wide = LocalConfiguration.current.screenWidthDp >= TwoPaneMinWidthDp
 
     val listScreen: @Composable (ShoppingList) -> Unit = { list ->
@@ -289,6 +291,7 @@ fun LarderApp(
             onDeals = { showDeals = true },
             selectedListId = selected,
             onRecipes = { showRecipes = true },
+            defaultHouseholdId = defaultHousehold,
         )
     }
     val recipesScreen: @Composable (String?) -> Unit = { selected ->
@@ -325,6 +328,7 @@ fun LarderApp(
                 recipe = recipe,
                 onBack = { openRecipeId = null },
                 onEdit = { editingRecipeId = recipe.id },
+                defaultHouseholdId = defaultHousehold,
             )
         }
     }
@@ -386,6 +390,7 @@ fun LarderApp(
                     existing = existing,
                     draft = recipeDraft?.first.takeIf { existing == null },
                     draftPhoto = recipeDraft?.second.takeIf { existing == null },
+                    defaultHouseholdId = defaultHousehold,
                     onDone = {
                         editingRecipeId = null
                         recipeDraft = null

@@ -83,8 +83,23 @@ export function householdName(id) {
   return id ? store.households.get(id)?.name || "" : "";
 }
 
+/** Your households, oldest first (you only see the ones you're in). */
 export function myHouseholds() {
-  return [...store.households.values()].sort((a, b) => a.name.localeCompare(b.name));
+  return [...store.households.values()].sort((a, b) => (a.created || "").localeCompare(b.created || "") || a.name.localeCompare(b.name));
+}
+
+/** Your default household: the one you chose if you're still in it, else your oldest, else "" (just you). */
+export function defaultHousehold() {
+  const chosen = pb.user?.default_household;
+  const mine = myHouseholds();
+  return (mine.find((h) => h.id === chosen) || mine[0])?.id || "";
+}
+
+/** Makes [id] your default household, on your account so the phone app follows too. */
+export async function setDefaultHousehold(id) {
+  const user = await pb.update("users", pb.user.id, { default_household: id });
+  pb.saveAuth(pb.token, user);
+  changed();
 }
 
 export function allLists() {

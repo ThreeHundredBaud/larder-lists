@@ -3,7 +3,7 @@
 import { pb, newId } from "./pb.js";
 import { h, fill, dialog, confirmBox, toast, errorText, plural } from "./dom.js";
 import {
-  store, recipesSorted, tagsOf, householdName, myHouseholds, allLists, saveRecipe, setRecipePhoto,
+  store, recipesSorted, tagsOf, householdName, myHouseholds, defaultHousehold, allLists, saveRecipe, setRecipePhoto,
   removeRecipePhoto, setRecipePhotoFromUrl, deleteRecipe, addRecipeToList, readRecipe,
 } from "./data.js";
 import { recipePhoto, pageForReading, blobToBase64, previewUrl } from "./images.js";
@@ -216,7 +216,10 @@ async function addToList(r, ingredients) {
   const lists = allLists().filter((l) => l.type === "grocery" || l.type === "general")
     .sort((a, b) => (a.type === "grocery" ? 0 : 1) - (b.type === "grocery" ? 0 : 1));
   if (!lists.length) return toast("Make a grocery list first, then come back to add these.");
-  let chosen = (lists.find((l) => l.type === "grocery" && (l.household || "") === (r.household || "")) || lists[0]).id;
+  // The recipe's own household's grocery list, else your default household's, else any.
+  const home = defaultHousehold();
+  let chosen = (lists.find((l) => l.type === "grocery" && r.household && l.household === r.household) ||
+    lists.find((l) => l.type === "grocery" && (l.household || "") === home) || lists[0]).id;
   const ok = await dialog("Add to which list?", (close) => [
     h("div", { class: "choices" }, lists.map((l) => h("label", { class: "choice" },
       h("input", { type: "radio", name: "list", checked: l.id === chosen, onchange: () => { chosen = l.id; } }),
@@ -264,7 +267,7 @@ export function recipeEditPage(id) {
   const start = existing || draft || {};
   const recipeId = existing ? existing.id : newId();
   const households = myHouseholds();
-  let household = households[0]?.id || "";
+  let household = defaultHousehold();
 
   const field = (value, attrs = {}) => h("input", { value: value || "", ...attrs });
   const title = field(start.title, { maxlength: 200, required: true, placeholder: "Grandma's chicken pottage" });

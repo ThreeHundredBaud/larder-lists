@@ -10,6 +10,7 @@ import ca.phantomnomad.larderlists.data.DealsStore.Companion.floatOrNull
 import ca.phantomnomad.larderlists.domain.DealMatching
 import ca.phantomnomad.larderlists.data.ImportedItem
 import ca.phantomnomad.larderlists.data.LarderStore
+import ca.phantomnomad.larderlists.data.defaultHouseholdFor
 import ca.phantomnomad.larderlists.data.Ids
 import ca.phantomnomad.larderlists.data.Ingredient
 import ca.phantomnomad.larderlists.data.Recipe
@@ -138,6 +139,7 @@ class SyncEngine private constructor(
             email = record.optString("email"),
             name = record.optString("name"),
             verified = record.optBoolean("verified", false),
+            defaultHouseholdId = record.optString("default_household"),
         )
         // Merge local aisles with any this account already has on the server (from another phone).
         val serverPersonal = pb.listAll(Collections.CATEGORIES, "household = ''").map(Mapping::categoryFrom)
@@ -357,6 +359,32 @@ class SyncEngine private constructor(
         val shares = pb.listAll(SHARES).map(Mapping::shareFrom)
         val invites = pb.listAll(INVITES).map(Mapping::inviteFrom)
         store.applySharing(households, members, shares, invites)
+        pullDefaultHousehold(pb)
+    }
+
+    /** Picks up a default household chosen on another phone or on the web. */
+    private fun pullDefaultHousehold(pb: PocketBase) {
+        val current = _session.value ?: return
+        val chosen = runCatching {
+            pb.get("users", current.userId).optString("default_household")
+        }.getOrNull() ?: return
+        if (chosen != current.defaultHouseholdId) {
+            val updated = current.copy(defaultHouseholdId = chosen)
+            sessions.save(updated)
+            _session.value = updated
+        }
+    }
+
+    /** Makes [householdId] your default household, on your account so every device agrees. */
+    suspend fun setDefaultHousehold(householdId: String) = withContext(Dispatchers.IO) {
+        val (pb, _) = requireSignedIn()
+        val current = _session.value ?: return@withContext
+        pb.update("users", current.userId, JSONObject().put("default_household", householdId))
+        val updated = current.copy(defaultHouseholdId = householdId)
+        sessions.save(updated)
+        _session.value = updated
+        // Fliers follow the default household.
+        if (_flyers.value.on) runCatching { refreshDeals(pb) }
     }
 
     /** Fetches recipe photos that are new on the server, and tidies away ones no longer needed. */
@@ -473,6 +501,7 @@ class SyncEngine private constructor(
                 token = pb.token.orEmpty(),
                 name = record.optString("name", current.name),
                 verified = record.optBoolean("verified", current.verified),
+                defaultHouseholdId = record.optString("default_household", current.defaultHouseholdId),
             )
             sessions.save(updated)
             _session.value = updated
@@ -508,15 +537,12 @@ class SyncEngine private constructor(
     }
 
     /**
-     * The household whose fliers this phone shows: your first household by name, or none (the
-     * server's default area) if you're not in one.
+     * The household whose fliers this phone shows: your default household, or none (the server's
+     * default area) if you're not in one.
      */
     private fun dealsHousehold(): String {
-        val d = store.data.value
         val me = store.syncUserId ?: return ""
-        return d.households
-            .filter { h -> d.members.any { it.householdId == h.id && it.userId == me } }
-            .minByOrNull { it.name.lowercase(Locale.ROOT) }?.id.orEmpty()
+        return store.data.value.defaultHouseholdFor(me, _session.value?.defaultHouseholdId).orEmpty()
     }
 
     /** Downloads this week's flier deals, unless the server says nothing has changed. */

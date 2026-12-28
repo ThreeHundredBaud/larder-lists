@@ -82,6 +82,7 @@ import ca.phantomnomad.larderlists.data.LarderStore
 import ca.phantomnomad.larderlists.data.ListType
 import ca.phantomnomad.larderlists.data.Recipe
 import ca.phantomnomad.larderlists.data.RecipePhotos
+import ca.phantomnomad.larderlists.data.householdsOf
 import ca.phantomnomad.larderlists.domain.RecipeShare
 import ca.phantomnomad.larderlists.ui.theme.LarderCream
 import ca.phantomnomad.larderlists.ui.theme.larderBarColors
@@ -97,7 +98,7 @@ private const val DEFAULT_RECIPE_EMOJI = "🍲"
 private fun Recipe.emoji(): String = icon.ifBlank { DEFAULT_RECIPE_EMOJI }
 
 /** Households you're in, for choosing who a new recipe is kept for. */
-private fun LarderData.myHouseholds() = households.filter { h -> members.any { it.householdId == h.id } }
+private fun LarderData.myHouseholds() = householdsOf(null)
 
 // ---- The recipe holder -----------------------------------------------------
 
@@ -358,6 +359,8 @@ fun RecipeScreen(
     recipe: Recipe,
     onBack: () -> Unit,
     onEdit: () -> Unit,
+    /** Your default household: its grocery list is offered first for a personal recipe. */
+    defaultHouseholdId: String? = null,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -552,6 +555,7 @@ fun RecipeScreen(
         AddToListDialog(
             data = data,
             recipe = recipe,
+            defaultHouseholdId = defaultHouseholdId,
             onDismiss = { addToList = false },
             onAdd = { listId ->
                 addToList = false
@@ -575,7 +579,13 @@ private fun SectionHeading(text: String) {
 
 /** Picks the list to add a recipe's ingredients to: grocery and general lists, groceries first. */
 @Composable
-private fun AddToListDialog(data: LarderData, recipe: Recipe, onDismiss: () -> Unit, onAdd: (String) -> Unit) {
+private fun AddToListDialog(
+    data: LarderData,
+    recipe: Recipe,
+    defaultHouseholdId: String?,
+    onDismiss: () -> Unit,
+    onAdd: (String) -> Unit,
+) {
     val lists = remember(data.lists) {
         data.lists
             .filter { it.type == ListType.GROCERY || it.type == ListType.GENERAL }
@@ -583,7 +593,12 @@ private fun AddToListDialog(data: LarderData, recipe: Recipe, onDismiss: () -> U
     }
     var chosen by remember {
         mutableStateOf(
-            (lists.firstOrNull { it.type == ListType.GROCERY && it.householdId == recipe.householdId } ?: lists.firstOrNull())?.id
+            // The recipe's own household's grocery list, else your default household's, else any.
+            (
+                lists.firstOrNull { it.type == ListType.GROCERY && recipe.householdId != null && it.householdId == recipe.householdId }
+                    ?: lists.firstOrNull { it.type == ListType.GROCERY && it.householdId == defaultHouseholdId }
+                    ?: lists.firstOrNull()
+                )?.id
         )
     }
     AlertDialog(
@@ -647,6 +662,8 @@ fun RecipeEditScreen(
     draft: Recipe? = null,
     /** A photo to start a new recipe with (a web page's photo). */
     draftPhoto: Uri? = null,
+    /** Where a new recipe is kept unless you choose otherwise. */
+    defaultHouseholdId: String? = null,
 ) {
     val context = LocalContext.current
     val start = existing ?: draft
@@ -660,7 +677,9 @@ fun RecipeEditScreen(
     var notes by remember { mutableStateOf(start?.notes.orEmpty()) }
     var source by remember { mutableStateOf(start?.source.orEmpty()) }
     val households = remember(data.households, data.members) { data.myHouseholds() }
-    var householdId by remember { mutableStateOf(existing?.householdId ?: households.firstOrNull()?.id) }
+    var householdId by remember {
+        mutableStateOf(existing?.householdId ?: households.find { it.id == defaultHouseholdId }?.id ?: households.firstOrNull()?.id)
+    }
     val ingredients = remember {
         mutableStateListOf<IngredientRow>().apply {
             start?.ingredients?.forEach { add(IngredientRow(it.quantity, it.name, it.note)) }
