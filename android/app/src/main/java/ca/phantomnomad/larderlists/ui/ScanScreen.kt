@@ -11,6 +11,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
@@ -368,7 +369,9 @@ fun ScanScreen(store: LarderStore, data: LarderData, list: ShoppingList, onBack:
     // The screen listens for that whenever no box is open for typing.
     val keys = remember { StringBuilder() }
     val focus = remember { FocusRequester() }
-    val typingBoxOpen = ask != null || editing != null || confirmLeave
+    // Typing in the produce-code box counts too: some phone keyboards send digits as key presses.
+    var codeBoxFocused by remember { mutableStateOf(false) }
+    val typingBoxOpen = ask != null || editing != null || confirmLeave || codeBoxFocused
     LaunchedEffect(typingBoxOpen) {
         if (!typingBoxOpen) runCatching { focus.requestFocus() }
     }
@@ -490,7 +493,7 @@ fun ScanScreen(store: LarderStore, data: LarderData, list: ShoppingList, onBack:
                 }
             }
             // For produce stickers (4011 for bananas), and barcodes that won't scan.
-            CodeEntry(onCode = { scanned(it) })
+            CodeEntry(onCode = { scanned(it) }, onFocused = { codeBoxFocused = it })
             Text(
                 status,
                 style = MaterialTheme.typography.bodyMedium,
@@ -875,7 +878,7 @@ private fun PriceDialog(ask: Ask.Price) {
 
 /** A box to type a produce code (the number on a fruit or vegetable sticker) or a barcode's digits. */
 @Composable
-private fun CodeEntry(onCode: (String) -> Unit) {
+private fun CodeEntry(onCode: (String) -> Unit, onFocused: (Boolean) -> Unit) {
     var text by remember { mutableStateOf("") }
     val submit = {
         val code = text.filter { it.isDigit() }
@@ -894,6 +897,9 @@ private fun CodeEntry(onCode: (String) -> Unit) {
         trailingIcon = {
             TextButton(onClick = { submit() }, enabled = text.length >= 4) { Text("Add") }
         },
-        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 16.dp, end = 16.dp, top = 10.dp)
+            .onFocusChanged { onFocused(it.isFocused) },
     )
 }
