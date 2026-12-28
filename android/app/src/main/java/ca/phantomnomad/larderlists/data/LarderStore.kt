@@ -255,7 +255,9 @@ class LarderStore private constructor(private val file: File) {
                 val bought = d.items.find { it.id == itemId } ?: continue
                 val inventory = d.lists.find { it.id == inventoryId && it.isInventory } ?: continue
                 val key = nameKey(bought.name)
-                val n = PutAway.howMany(bought)
+                // A carton of 18 eggs puts away 18.
+                val pack = d.products.find { it.householdId == inventory.householdId && it.nameKey == key }?.packSize ?: 0
+                val n = PutAway.howMany(bought) * pack.coerceAtLeast(1)
                 val there = items.find { it.listId == inventoryId && it.parentId == null && nameKey(it.name) == key }
                 items = if (there != null) {
                     before += there
@@ -267,7 +269,7 @@ class LarderStore private constructor(private val file: File) {
                     created += id
                     // A count goes in as the count; something like "2 kg" is kept as it is.
                     val quantity = when {
-                        bought.quantity.trim().toIntOrNull() != null -> if (n > 1) n.toString() else ""
+                        bought.quantity.trim().isEmpty() || bought.quantity.trim().toIntOrNull() != null -> if (n > 1) n.toString() else ""
                         else -> bought.quantity.trim()
                     }
                     items + Item(
@@ -324,7 +326,7 @@ class LarderStore private constructor(private val file: File) {
      * record the price, and remember the barcode under the list's name for it.
      * Returns the items as they were, for "Add separately" or Undo.
      */
-    fun scanTick(listId: String, itemId: String, code: String, priceCents: Long?): List<Item> {
+    fun scanTick(listId: String, itemId: String, code: String, priceCents: Long?, packSize: Int? = null): List<Item> {
         val before = _data.value.items.filter { it.id == itemId || it.parentId == itemId }
         mutate { d ->
             val item = d.items.find { it.id == itemId } ?: return@mutate d
@@ -337,7 +339,7 @@ class LarderStore private constructor(private val file: File) {
                         else -> it
                     }
                 },
-                products = withProduct(d, householdId, item.name, code, item.icon, item.categoryId, priceCents),
+                products = withProduct(d, householdId, item.name, code, item.icon, item.categoryId, priceCents, packSize),
             )
         }
         return before
@@ -353,6 +355,7 @@ class LarderStore private constructor(private val file: File) {
         priceCents: Long?,
         quantity: String = "",
         note: String = "",
+        packSize: Int? = null,
     ): String {
         val id = Ids.newId()
         mutate { d ->
@@ -374,7 +377,7 @@ class LarderStore private constructor(private val file: File) {
             val key = nameKey(name)
             d.copy(
                 items = d.items + item,
-                products = withProduct(d, householdId, name, code, icon, categoryId, priceCents),
+                products = withProduct(d, householdId, name, code, icon, categoryId, priceCents, packSize),
                 itemMemory = if (categoryId != null) d.itemMemory + (key to categoryId) else d.itemMemory,
                 iconMemory = if (icon.isNotBlank()) d.iconMemory + (key to icon) else d.iconMemory,
             )
@@ -394,6 +397,7 @@ class LarderStore private constructor(private val file: File) {
         icon: String?,
         categoryId: String?,
         priceCents: Long?,
+        packSize: Int? = null,
     ): List<Product> {
         val key = nameKey(name)
         if (key.isEmpty()) return d.products
@@ -406,6 +410,7 @@ class LarderStore private constructor(private val file: File) {
             categoryId = categoryId ?: base.categoryId,
             lastPriceCents = priceCents ?: base.lastPriceCents,
             lastPriceAt = if (priceCents != null) System.currentTimeMillis() else base.lastPriceAt,
+            packSize = packSize ?: base.packSize,
         )
         if (updated == existing) return d.products
         return d.products.filterNot { it.id == updated.id } + updated
@@ -538,7 +543,17 @@ class LarderStore private constructor(private val file: File) {
      * Scanned into an inventory: one more of it if an item of that name is already there, otherwise
      * a new item. Returns the item's id and the item as it was before (null if it's new), for Undo.
      */
-    fun stockAdd(listId: String, name: String, code: String, icon: String, categoryId: String?, note: String = ""): Pair<String, Item?> {
+    /** Adds [amount] of [name] to an inventory (counting up one that's there). [packSize]: remember how many come in its package. */
+    fun stockAdd(
+        listId: String,
+        name: String,
+        code: String,
+        icon: String,
+        categoryId: String?,
+        note: String = "",
+        amount: Int = 1,
+        packSize: Int? = null,
+    ): Pair<String, Item?> {
         val key = nameKey(name)
         val before = _data.value.items.find {
             it.listId == listId && it.parentId == null && nameKey(it.name) == key && Inventory.count(it) != null
@@ -548,7 +563,7 @@ class LarderStore private constructor(private val file: File) {
             val householdId = d.lists.find { it.id == listId }?.householdId
             val current = d.items.find { it.id == id }
             val items = if (current != null) {
-                d.items.map { if (it.id == id) Inventory.withCount(it, (Inventory.count(it) ?: 1) + 1) else it }
+                d.items.map { if (it.id == id) Inventory.withCount(it, (Inventory.count(it) ?: 1) + amount) else it }
             } else {
                 val order = (d.items.filter { it.listId == listId && it.parentId == null }.maxOfOrNull { it.sortOrder } ?: 0L) + 1
                 d.items + Item(
@@ -556,6 +571,7 @@ class LarderStore private constructor(private val file: File) {
                     listId = listId,
                     parentId = null,
                     name = name.trim(),
+                    quantity = if (amount > 1) amount.toString() else "",
                     note = note,
                     categoryId = categoryId,
                     sortOrder = order,
@@ -564,7 +580,7 @@ class LarderStore private constructor(private val file: File) {
             }
             d.copy(
                 items = items,
-                products = withProduct(d, householdId, name, code, icon, categoryId, null),
+                products = withProduct(d, householdId, name, code, icon, categoryId, null, packSize),
                 itemMemory = if (categoryId != null) d.itemMemory + (key to categoryId) else d.itemMemory,
                 iconMemory = if (icon.isNotBlank()) d.iconMemory + (key to icon) else d.iconMemory,
             )

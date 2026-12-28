@@ -48,6 +48,8 @@ data class Product(
     val categoryId: String? = null,
     val lastPriceCents: Long? = null,
     val lastPriceAt: Long? = null,
+    /** How many come in one package (18 for a carton of eggs); 0 means one. */
+    val packSize: Int = 0,
 )
 
 /** A household: a group of people who share all its lists and aisles. */
