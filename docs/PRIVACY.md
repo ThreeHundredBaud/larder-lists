@@ -3,7 +3,7 @@
 *Last updated December 28, 2026*
 
 Larder Lists is a free, open-source app for shared grocery lists, gift lists and inventories. It's
-made by ThreeHundredBaud. This page explains what the app stores, where, and how to delete it.
+made by Stephen Atkins. This page explains what the app stores, where, and how to delete it.
 
 ## The short version
 
@@ -100,7 +100,7 @@ code at <https://github.com/ThreeHundredBaud/larder-lists>.
 
 ## Contact
 
-For questions about the app, contact ThreeHundredBaud at
+For questions about the app, contact Stephen Atkins at
 [threehundredbaud@jackpoint.ca](mailto:threehundredbaud@jackpoint.ca) or open an issue on
 [GitHub](https://github.com/ThreeHundredBaud/larder-lists/issues). For questions about the data on
 your server, contact whoever runs it (see its `/privacy` page).

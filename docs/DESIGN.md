@@ -1,6 +1,6 @@
 # Larder Lists — Design
 
-*Author: ThreeHundredBaud · Started December 2026*
+*Author: Stephen Atkins · Started December 2026*
 
 ## Goals
 

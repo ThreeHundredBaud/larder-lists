@@ -68,4 +68,4 @@ GPL-3.0. See [LICENSE](LICENSE).
 
 ## Author
 
-Created by **ThreeHundredBaud** ([@ThreeHundredBaud](https://github.com/ThreeHundredBaud)).
+Created by **Stephen Atkins** ([@ThreeHundredBaud](https://github.com/ThreeHundredBaud)).
