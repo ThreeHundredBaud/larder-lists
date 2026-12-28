@@ -147,6 +147,20 @@ class PocketBase(baseUrl: String, private val http: OkHttpClient = defaultClient
 
     fun importRecipe(body: JSONObject): JSONObject = request("POST", "/api/larder/import-recipe", body, slowHttp)
 
+    fun readRecipe(body: JSONObject): JSONObject = request("POST", "/api/larder/read-recipe", body, slowHttp)
+
+    /** Downloads a picture from the web (a recipe page's photo). Null if it isn't one. */
+    fun downloadPicture(url: String, maxBytes: Int = 15 * 1024 * 1024): ByteArray? {
+        http.newCall(Request.Builder().url(url).build()).execute().use { response ->
+            if (!response.isSuccessful) return null
+            val type = response.header("Content-Type").orEmpty()
+            if (!type.startsWith("image/")) return null
+            val length = response.body?.contentLength() ?: -1
+            if (length > maxBytes) return null
+            return response.body?.bytes()?.takeIf { it.size <= maxBytes }
+        }
+    }
+
     private val slowHttp: OkHttpClient by lazy { http.newBuilder().readTimeout(240, TimeUnit.SECONDS).build() }
 
     // ---- Realtime ----------------------------------------------------------

@@ -81,6 +81,7 @@ import ca.phantomnomad.larderlists.data.LarderData
 import ca.phantomnomad.larderlists.data.LarderStore
 import ca.phantomnomad.larderlists.data.ListType
 import ca.phantomnomad.larderlists.data.Recipe
+import ca.phantomnomad.larderlists.data.RecipePhotos
 import ca.phantomnomad.larderlists.domain.RecipeShare
 import ca.phantomnomad.larderlists.ui.theme.LarderCream
 import ca.phantomnomad.larderlists.ui.theme.larderBarColors
@@ -112,7 +113,11 @@ fun RecipesScreen(
     selectedId: String? = null,
     /** Shown when the server is too old to keep recipes, so they stay on this phone. */
     serverNote: String? = null,
+    /** "Fill in with Claude", when the server can do it. */
+    onFillIn: (() -> Unit)? = null,
 ) {
+    var chooseHow by remember { mutableStateOf(false) }
+    val startNew = { if (onFillIn != null) chooseHow = true else onNew() }
     var query by rememberSaveable { mutableStateOf("") }
     var tag by rememberSaveable { mutableStateOf<String?>(null) }
     val allTags = remember(data.recipes) {
@@ -144,7 +149,7 @@ fun RecipesScreen(
         },
         floatingActionButton = {
             FloatingActionButton(
-                onClick = onNew,
+                onClick = startNew,
                 containerColor = MaterialTheme.colorScheme.tertiary,
                 contentColor = MaterialTheme.colorScheme.onTertiary,
             ) {
@@ -173,7 +178,8 @@ fun RecipesScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Spacer(Modifier.height(8.dp))
-                        TextButton(onClick = onNew) { Text("New recipe") }
+                        TextButton(onClick = onNew) { Text("Type one in") }
+                        if (onFillIn != null) TextButton(onClick = onFillIn) { Text("✨ Fill one in with Claude") }
                     }
                 }
                 return@Column
@@ -211,6 +217,42 @@ fun RecipesScreen(
                     RecipeCard(r, data, store, selected = r.id == selectedId, onClick = { onOpen(r.id) })
                 }
             }
+        }
+    }
+
+    if (chooseHow && onFillIn != null) {
+        AlertDialog(
+            onDismissRequest = { chooseHow = false },
+            title = { Text("New recipe") },
+            text = {
+                Column {
+                    HowRow("✨", "Fill in with Claude", "From a web page, photos of a book, a PDF or text") {
+                        chooseHow = false
+                        onFillIn()
+                    }
+                    HowRow("✏️", "Type it in", "Start with an empty recipe") {
+                        chooseHow = false
+                        onNew()
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = { TextButton(onClick = { chooseHow = false }) { Text("Cancel") } },
+        )
+    }
+}
+
+@Composable
+private fun HowRow(emoji: String, title: String, detail: String, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        EmojiBadge(emoji, size = 40.dp)
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -601,33 +643,38 @@ fun RecipeEditScreen(
     existing: Recipe?,
     onDone: () -> Unit,
     onSaved: (String) -> Unit,
+    /** A new recipe's starting point, such as what Claude read. Ignored when editing [existing]. */
+    draft: Recipe? = null,
+    /** A photo to start a new recipe with (a web page's photo). */
+    draftPhoto: Uri? = null,
 ) {
     val context = LocalContext.current
+    val start = existing ?: draft
     val id = remember { existing?.id ?: Ids.newId() }
-    var title by remember { mutableStateOf(existing?.title.orEmpty()) }
-    var icon by remember { mutableStateOf(existing?.icon.orEmpty()) }
-    var servings by remember { mutableStateOf(existing?.servings.orEmpty()) }
-    var prep by remember { mutableStateOf(existing?.prepTime.orEmpty()) }
-    var cook by remember { mutableStateOf(existing?.cookTime.orEmpty()) }
-    var tags by remember { mutableStateOf(existing?.tags.orEmpty()) }
-    var notes by remember { mutableStateOf(existing?.notes.orEmpty()) }
-    var source by remember { mutableStateOf(existing?.source.orEmpty()) }
+    var title by remember { mutableStateOf(start?.title.orEmpty()) }
+    var icon by remember { mutableStateOf(start?.icon.orEmpty()) }
+    var servings by remember { mutableStateOf(start?.servings.orEmpty()) }
+    var prep by remember { mutableStateOf(start?.prepTime.orEmpty()) }
+    var cook by remember { mutableStateOf(start?.cookTime.orEmpty()) }
+    var tags by remember { mutableStateOf(start?.tags.orEmpty()) }
+    var notes by remember { mutableStateOf(start?.notes.orEmpty()) }
+    var source by remember { mutableStateOf(start?.source.orEmpty()) }
     val households = remember(data.households, data.members) { data.myHouseholds() }
     var householdId by remember { mutableStateOf(existing?.householdId ?: households.firstOrNull()?.id) }
     val ingredients = remember {
         mutableStateListOf<IngredientRow>().apply {
-            existing?.ingredients?.forEach { add(IngredientRow(it.quantity, it.name, it.note)) }
+            start?.ingredients?.forEach { add(IngredientRow(it.quantity, it.name, it.note)) }
             if (isEmpty()) add(IngredientRow("", "", ""))
         }
     }
     val steps = remember {
         mutableStateListOf<StepRow>().apply {
-            existing?.steps?.forEach { add(StepRow(it)) }
+            start?.steps?.forEach { add(StepRow(it)) }
             if (isEmpty()) add(StepRow(""))
         }
     }
     // Photo changes are applied when the recipe is saved.
-    var pickedPhoto by remember { mutableStateOf<Uri?>(null) }
+    var pickedPhoto by remember { mutableStateOf(if (existing == null) draftPhoto else null) }
     var removePhoto by remember { mutableStateOf(false) }
     val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) {
@@ -666,7 +713,7 @@ fun RecipeEditScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (existing == null) "New recipe" else "Edit recipe") },
+                title = { Text(if (existing != null) "Edit recipe" else if (draft != null) "Check the recipe" else "New recipe") },
                 navigationIcon = {
                     IconButton(onClick = { confirmDiscard = true }) {
                         Icon(painterResource(R.drawable.ic_close), contentDescription = "Cancel")
@@ -694,6 +741,13 @@ fun RecipeEditScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            if (draft != null && existing == null) {
+                Text(
+                    "Claude filled this in. Check it against the recipe, fix anything it got wrong, then save.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(
                     value = icon,
@@ -811,6 +865,16 @@ fun RecipeEditScreen(
                         Icon(painterResource(R.drawable.ic_close), contentDescription = "Remove ingredient")
                     }
                 }
+                // Claude puts things like "sifted" or "for the sauce" here; shown only when there's one.
+                if (row.note.isNotBlank()) {
+                    OutlinedTextField(
+                        value = row.note,
+                        onValueChange = { row.note = it },
+                        label = { Text("Note") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 48.dp),
+                    )
+                }
             }
             TextButton(onClick = { ingredients.add(IngredientRow("", "", "")) }) { Text("+ Add ingredient") }
 
@@ -876,22 +940,16 @@ fun RecipeEditScreen(
     }
 }
 
-/** Shows a just-picked picture before it's saved (decoded straight from the picker's address). */
+/**
+ * Shows a picture straight from its address (a just-picked photo, or a page photo), the right way
+ * up and shrunk to about [targetPx] on its long side.
+ */
 @Composable
-private fun rememberPickedPhoto(uri: Uri?): ImageBitmap? {
+internal fun rememberPickedPhoto(uri: Uri?, targetPx: Int = 800): ImageBitmap? {
     val context = LocalContext.current
     val value by produceState<ImageBitmap?>(null, uri) {
         value = if (uri == null) null else withContext(Dispatchers.IO) {
-            runCatching {
-                val resolver = context.contentResolver
-                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
-                var sample = 1
-                while (bounds.outWidth / (sample * 2) >= 800) sample *= 2
-                resolver.openInputStream(uri)?.use {
-                    BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample })
-                }?.asImageBitmap()
-            }.getOrNull()
+            runCatching { RecipePhotos.loadUpright(context, uri, targetPx).asImageBitmap() }.getOrNull()
         }
     }
     return value

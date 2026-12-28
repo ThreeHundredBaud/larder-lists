@@ -10,6 +10,9 @@ import ca.phantomnomad.larderlists.data.DealsStore.Companion.floatOrNull
 import ca.phantomnomad.larderlists.domain.DealMatching
 import ca.phantomnomad.larderlists.data.ImportedItem
 import ca.phantomnomad.larderlists.data.LarderStore
+import ca.phantomnomad.larderlists.data.Ids
+import ca.phantomnomad.larderlists.data.Ingredient
+import ca.phantomnomad.larderlists.data.Recipe
 import ca.phantomnomad.larderlists.data.OpKind
 import ca.phantomnomad.larderlists.data.PendingOp
 import kotlinx.coroutines.CoroutineScope
@@ -72,6 +75,10 @@ class SyncEngine private constructor(
     private val _recipeImport = MutableStateFlow(false)
     /** True when the server can import recipes (it has an AI key set up). */
     val recipeImport: StateFlow<Boolean> = _recipeImport.asStateFlow()
+
+    private val _recipeRead = MutableStateFlow(false)
+    /** True when the server can have Claude read a recipe into the recipe form. */
+    val recipeRead: StateFlow<Boolean> = _recipeRead.asStateFlow()
 
     private val _recipesOnServer = MutableStateFlow(false)
     /**
@@ -480,6 +487,7 @@ class SyncEngine private constructor(
         val pb = client ?: return
         val features = runCatching { pb.features() }.getOrNull() ?: return
         _recipeImport.value = features.optBoolean("recipeImport", false)
+        _recipeRead.value = features.optBoolean("recipeRead", false)
         val recipesBefore = _recipesOnServer.value
         _recipesOnServer.value = features.optBoolean("recipes", false)
         // The server was just updated: listen for recipe changes too.
@@ -580,6 +588,66 @@ class SyncEngine private constructor(
                 )
             }.filter { it.name.isNotEmpty() }
         }
+
+    /** What Claude read: one or more recipes (not saved yet), and the web page's photo, if it had one. */
+    class ReadRecipes(val recipes: List<Recipe>, val imageUrl: String)
+
+    /**
+     * Has Claude read a recipe from a web page ([url]), photos of book pages in order ([pagesBase64]),
+     * a PDF or text. The recipes come back unsaved, for the person to check in the recipe form.
+     */
+    suspend fun readRecipe(
+        url: String? = null,
+        pagesBase64: List<String> = emptyList(),
+        pdfBase64: String? = null,
+        text: String? = null,
+    ): ReadRecipes = withContext(Dispatchers.IO) {
+        val (pb, _) = requireSignedIn()
+        val body = JSONObject()
+        when {
+            url != null -> body.put("url", url)
+            pagesBase64.isNotEmpty() -> body.put("images", JSONArray(pagesBase64))
+            pdfBase64 != null -> body.put("pdf", pdfBase64)
+            else -> body.put("text", text.orEmpty())
+        }
+        val reply = pb.readRecipe(body)
+        val found = reply.optJSONArray("recipes") ?: JSONArray()
+        val recipes = (0 until found.length()).mapNotNull { i ->
+            val o = found.optJSONObject(i) ?: return@mapNotNull null
+            val ingredients = o.optJSONArray("ingredients") ?: JSONArray()
+            val steps = o.optJSONArray("steps") ?: JSONArray()
+            val tags = o.optJSONArray("tags") ?: JSONArray()
+            Recipe(
+                id = Ids.newId(),
+                householdId = null,
+                ownerId = null,
+                title = o.optString("title").trim(),
+                icon = o.optString("emoji").trim(),
+                servings = o.optString("servings").trim(),
+                prepTime = o.optString("prep_time").trim(),
+                cookTime = o.optString("cook_time").trim(),
+                ingredients = (0 until ingredients.length()).mapNotNull { j ->
+                    ingredients.optJSONObject(j)?.let {
+                        Ingredient(it.optString("name").trim(), it.optString("quantity").trim(), it.optString("note").trim())
+                    }
+                }.filter { it.name.isNotEmpty() },
+                steps = (0 until steps.length()).map { steps.optString(it).trim() }.filter { it.isNotEmpty() },
+                notes = o.optString("notes").trim(),
+                source = o.optString("source").trim(),
+                tags = (0 until tags.length()).map { tags.optString(it).trim() }.filter { it.isNotEmpty() }.joinToString(", "),
+            )
+        }.filter { it.title.isNotEmpty() || it.ingredients.isNotEmpty() }
+        ReadRecipes(recipes, reply.optString("imageUrl"))
+    }
+
+    /** Downloads a recipe page's photo into [dest]. False if it couldn't be had. */
+    suspend fun downloadPicture(url: String, dest: java.io.File): Boolean = withContext(Dispatchers.IO) {
+        val (pb, _) = requireSignedIn()
+        val bytes = runCatching { pb.downloadPicture(url) }.getOrNull() ?: return@withContext false
+        dest.parentFile?.mkdirs()
+        dest.writeBytes(bytes)
+        true
+    }
 
     private fun scheduleRetry() {
         if (retryJob?.isActive == true) return

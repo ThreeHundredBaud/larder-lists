@@ -45,34 +45,11 @@ class RecipePhotos(private val dir: File) {
      * its long side and saves it as this recipe's local photo. Blocks: call it off the main thread.
      */
     fun prepare(context: Context, uri: Uri, recipeId: String) {
-        val resolver = context.contentResolver
-        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
-        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) throw IllegalArgumentException("That isn't a picture this phone can read.")
-
-        var sample = 1
-        while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= MAX_SIDE) sample *= 2
-        val decoded = resolver.openInputStream(uri)?.use {
-            BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample })
-        } ?: throw IllegalArgumentException("That picture couldn't be opened.")
-
-        val rotation = runCatching {
-            resolver.openInputStream(uri)?.use { ExifInterface(it).rotationDegrees() } ?: 0
-        }.getOrDefault(0)
-
-        val scale = minOf(1f, MAX_SIDE.toFloat() / maxOf(decoded.width, decoded.height))
-        val matrix = Matrix().apply {
-            if (scale < 1f) postScale(scale, scale)
-            if (rotation != 0) postRotate(rotation.toFloat())
-        }
-        val finished = if (matrix.isIdentity) decoded
-        else Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, matrix, true)
-
+        val finished = loadUpright(context, uri, MAX_SIDE)
         dir.mkdirs()
         val tmp = File(dir, "$recipeId-local.tmp")
         tmp.outputStream().use { finished.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it) }
-        if (finished !== decoded) finished.recycle()
-        decoded.recycle()
+        finished.recycle()
         val target = localFile(recipeId)
         target.delete()
         tmp.renameTo(target)
@@ -144,18 +121,62 @@ class RecipePhotos(private val dir: File) {
         _version.value += 1
     }
 
-    private fun ExifInterface.rotationDegrees(): Int = when (
-        getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
-    ) {
-        ExifInterface.ORIENTATION_ROTATE_90 -> 90
-        ExifInterface.ORIENTATION_ROTATE_180 -> 180
-        ExifInterface.ORIENTATION_ROTATE_270 -> 270
-        else -> 0
-    }
-
     companion object {
         /** Long side of a saved photo, in pixels: sharp on a tablet, small enough to upload quickly. */
         const val MAX_SIDE = 1600
         private const val JPEG_QUALITY = 85
+
+        /** Long side of a page photo sent to Claude to read: the most it looks at without shrinking it. */
+        private const val READ_SIDE = 1568
+        private const val READ_QUALITY = 82
+
+        /**
+         * Reads a picture, turned the right way up and shrunk to at most [maxSide] pixels on its long
+         * side. Blocks: call it off the main thread.
+         */
+        fun loadUpright(context: Context, uri: Uri, maxSide: Int): Bitmap {
+            val resolver = context.contentResolver
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
+                throw IllegalArgumentException("That isn't a picture this phone can read.")
+            }
+            var sample = 1
+            while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= maxSide) sample *= 2
+            val decoded = resolver.openInputStream(uri)?.use {
+                BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample })
+            } ?: throw IllegalArgumentException("That picture couldn't be opened.")
+
+            val rotation = runCatching {
+                resolver.openInputStream(uri)?.use { ExifInterface(it).rotationDegrees() } ?: 0
+            }.getOrDefault(0)
+            val scale = minOf(1f, maxSide.toFloat() / maxOf(decoded.width, decoded.height))
+            val matrix = Matrix().apply {
+                if (scale < 1f) postScale(scale, scale)
+                if (rotation != 0) postRotate(rotation.toFloat())
+            }
+            if (matrix.isIdentity) return decoded
+            val turned = Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, matrix, true)
+            if (turned !== decoded) decoded.recycle()
+            return turned
+        }
+
+        /** A page photo as base64 JPEG, sized for Claude to read. Blocks: call it off the main thread. */
+        fun encodeForReading(context: Context, uri: Uri): String {
+            val bitmap = loadUpright(context, uri, READ_SIDE)
+            val out = java.io.ByteArrayOutputStream()
+            bitmap.compress(Bitmap.CompressFormat.JPEG, READ_QUALITY, out)
+            bitmap.recycle()
+            return android.util.Base64.encodeToString(out.toByteArray(), android.util.Base64.NO_WRAP)
+        }
+
+        private fun ExifInterface.rotationDegrees(): Int = when (
+            getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
+        ) {
+            ExifInterface.ORIENTATION_ROTATE_90 -> 90
+            ExifInterface.ORIENTATION_ROTATE_180 -> 180
+            ExifInterface.ORIENTATION_ROTATE_270 -> 270
+            else -> 0
+        }
     }
 }
