@@ -235,6 +235,7 @@ fun LarderApp(
     val canRead by engine.recipeRead.collectAsState()
     val canSuggest by engine.mealIdeas.collectAsState()
     var showMealIdeas by rememberSaveable { mutableStateOf(false) }
+    var showQuickScan by rememberSaveable { mutableStateOf(false) }
     val mealIdeasState = remember { ca.phantomnomad.larderlists.ui.MealIdeasState() }
     // "Fill in with Claude": open, and what it should start with (something shared in).
     var showReader by remember { mutableStateOf(false) }
@@ -296,6 +297,7 @@ fun LarderApp(
             onRecipes = { showRecipes = true },
             defaultHouseholdId = defaultHousehold,
             onMealIdeas = if (canSuggest && session != null) ({ showMealIdeas = true }) else null,
+            onScan = { showQuickScan = true },
         )
     }
     val recipesScreen: @Composable (String?) -> Unit = { selected ->
@@ -409,6 +411,16 @@ fun LarderApp(
                     },
                 )
             }
+        }
+
+        showQuickScan -> {
+            BackHandler { showQuickScan = false }
+            ca.phantomnomad.larderlists.ui.QuickScanScreen(
+                store = store,
+                data = data,
+                defaultHouseholdId = defaultHousehold,
+                onBack = { showQuickScan = false },
+            )
         }
 
         showMealIdeas -> {

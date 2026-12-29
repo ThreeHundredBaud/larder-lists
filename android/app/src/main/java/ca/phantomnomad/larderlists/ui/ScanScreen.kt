@@ -416,7 +416,8 @@ fun ScanScreen(store: LarderStore, data: LarderData, list: ShoppingList, onBack:
     fun addAll() {
         for (p in pending.reversed()) {
             when {
-                p.takeOut -> p.matchId?.let { id -> repeat(p.count * p.packSize) { store.takeOne(id) } }
+                // Each scan out is one used (one egg from the carton), like the main screen's Use scanner.
+                p.takeOut -> p.matchId?.let { id -> repeat(p.count) { store.takeOne(id) } }
                 list.isInventory -> store.stockAdd(
                     list.id, p.name, p.code, p.icon, p.aisleId, note = p.note,
                     amount = p.count * p.packSize, packSize = p.packSize,
@@ -621,7 +622,7 @@ fun ScanScreen(store: LarderStore, data: LarderData, list: ShoppingList, onBack:
 
 /** The camera preview that reads grocery barcodes (UPC and EAN) continuously. */
 @Composable
-private fun CameraScanner(onCode: (String) -> Unit) {
+internal fun CameraScanner(onCode: (String) -> Unit) {
     val context = LocalContext.current
     // The activity owns the lifecycle: the camera pauses when the app goes to the background.
     val lifecycleOwner = remember(context) { context.findLifecycleOwner() }
@@ -662,7 +663,7 @@ private fun CameraScanner(onCode: (String) -> Unit) {
 }
 
 /** The activity behind a Compose context, unwrapping any ContextWrappers. */
-private fun Context.findActivity(): android.app.Activity? {
+internal fun Context.findActivity(): android.app.Activity? {
     var current: Context? = this
     while (current != null) {
         if (current is android.app.Activity) return current
@@ -708,7 +709,7 @@ private fun PendingRow(
             val adding = !p.takeOut && (inventory || match == null || p.separate)
             val where = if (adding) " · ${aisle?.let { "${Emoji.forAisle(it)} ${it.name}" } ?: "no aisle"}" else ""
             val what = when {
-                p.takeOut && match != null -> "− Will take out ${p.count * p.packSize} · ${Inventory.count(match) ?: 1} on hand"
+                p.takeOut && match != null -> "− Will take out ${p.count} · ${Inventory.count(match) ?: 1} on hand"
                 p.takeOut -> "Not in $inventoryName, so it'll be skipped"
                 inventory && p.packSize > 1 -> "＋ Will add ${p.count * p.packSize} to $inventoryName (pack of ${p.packSize})"
                 inventory -> "＋ Will add to $inventoryName"
@@ -915,7 +916,7 @@ private fun PriceDialog(ask: Ask.Price) {
 
 /** A box to type a produce code (the number on a fruit or vegetable sticker) or a barcode's digits. */
 @Composable
-private fun CodeEntry(onCode: (String) -> Unit, onFocused: (Boolean) -> Unit) {
+internal fun CodeEntry(onCode: (String) -> Unit, onFocused: (Boolean) -> Unit) {
     var text by remember { mutableStateOf("") }
     val submit = {
         val code = text.filter { it.isDigit() }

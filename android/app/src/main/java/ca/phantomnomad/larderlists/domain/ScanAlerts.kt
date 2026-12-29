@@ -65,6 +65,12 @@ class ScanAlerts(context: Context) {
         alert(words, ToneGenerator.TONE_PROP_PROMPT, 300, queue = true)
     }
 
+    /** Using something up, but it isn't in any on-hand list. */
+    fun notOnHand() {
+        buzz(longArrayOf(0, 350))
+        alert("Not on hand", ToneGenerator.TONE_PROP_NACK, 400)
+    }
+
     /** The barcode isn't in the product database. */
     fun notFound() {
         buzz(longArrayOf(0, 350))
