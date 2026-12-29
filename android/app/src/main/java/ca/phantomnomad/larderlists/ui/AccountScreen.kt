@@ -27,6 +27,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.Switch
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -164,6 +165,18 @@ private fun ProductLanguageSetting() {
                     label = { Text(name) },
                 )
             }
+        }
+        val askRestock by settings.askRestock.collectAsState()
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 16.dp)) {
+            Column(Modifier.weight(1f)) {
+                Text("Ask to buy more", style = MaterialTheme.typography.titleSmall)
+                Text(
+                    "When the last of something on hand is used up, ask whether to put it on a shopping list.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Switch(checked = askRestock, onCheckedChange = { settings.setAskRestock(it) })
         }
         Text("Scan warnings", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 16.dp))
         Text(

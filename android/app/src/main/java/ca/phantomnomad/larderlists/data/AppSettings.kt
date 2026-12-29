@@ -65,6 +65,16 @@ class AppSettings private constructor(context: Context) {
     /** How a scan that needs a second look (another language, not found) is announced. */
     val scanAlerts: StateFlow<ScanAlerts> = _scanAlerts.asStateFlow()
 
+    private val _askRestock = MutableStateFlow(prefs.getBoolean(KEY_ASK_RESTOCK, true))
+
+    /** When the last of something on hand is used up, ask whether to put it on a shopping list. */
+    val askRestock: StateFlow<Boolean> = _askRestock.asStateFlow()
+
+    fun setAskRestock(on: Boolean) {
+        prefs.edit().putBoolean(KEY_ASK_RESTOCK, on).apply()
+        _askRestock.value = on
+    }
+
     fun setScanAlerts(mode: ScanAlerts) {
         prefs.edit().putString(KEY_SCAN_ALERTS, mode.name).apply()
         _scanAlerts.value = mode
@@ -87,6 +97,7 @@ class AppSettings private constructor(context: Context) {
         private const val KEY_SCAN_CAMERA = "scanCamera"
         private const val KEY_TEXT_SCALE = "textScale"
         private const val KEY_KEEP_SCREEN_ON = "keepScreenOn"
+        private const val KEY_ASK_RESTOCK = "ask_restock"
         private const val KEY_SCAN_ALERTS = "scanAlerts"
 
         /** The text sizes offered, as (scale, label). */

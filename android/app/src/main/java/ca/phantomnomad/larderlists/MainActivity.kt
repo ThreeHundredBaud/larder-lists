@@ -338,6 +338,26 @@ fun LarderApp(
         }
     }
 
+    // Used the last of something: ask whether to buy more. Several at once (a scan batch) are asked in turn.
+    val ranOut = remember { androidx.compose.runtime.mutableStateListOf<ca.phantomnomad.larderlists.data.Item>() }
+    val restockContext = androidx.compose.ui.platform.LocalContext.current
+    val askRestock by ca.phantomnomad.larderlists.data.AppSettings.get(restockContext).askRestock.collectAsState()
+    val askRestockNow = androidx.compose.runtime.rememberUpdatedState(askRestock)
+    LaunchedEffect(store) {
+        store.ranOut.collect { item ->
+            if (askRestockNow.value && ranOut.none { it.name.equals(item.name, ignoreCase = true) }) ranOut.add(item)
+        }
+    }
+    ranOut.firstOrNull()?.let { item ->
+        ca.phantomnomad.larderlists.ui.RestockDialog(
+            item = item,
+            more = ranOut.size - 1,
+            data = data,
+            store = store,
+            onDone = { noMore -> if (noMore) ranOut.clear() else ranOut.removeAt(0) },
+        )
+    }
+
     when {
         openHouseholdId != null -> {
             BackHandler { openHouseholdId = null }
