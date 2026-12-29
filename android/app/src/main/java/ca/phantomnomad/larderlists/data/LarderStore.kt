@@ -9,7 +9,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -599,8 +602,15 @@ class LarderStore private constructor(private val file: File) {
             mutate { d -> d.copy(items = d.items.map { if (it.id == itemId) Inventory.withCount(it, count - 1) else it }) }
             return listOf(item)
         }
-        return deleteItem(itemId)
+        val removed = deleteItem(itemId)
+        if (removed.isNotEmpty() && _data.value.lists.any { it.id == item.listId && it.isInventory }) _ranOut.tryEmit(item)
+        return removed
     }
+
+    private val _ranOut = MutableSharedFlow<Item>(extraBufferCapacity = 32)
+
+    /** The last of something on hand was used up (by a tap, a scan or the Use box): maybe buy more. */
+    val ranOut: SharedFlow<Item> = _ranOut.asSharedFlow()
 
     /** Puts items back exactly as they were, whether they were changed or removed. */
     fun putBack(items: List<Item>) {
