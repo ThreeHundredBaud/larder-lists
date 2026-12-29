@@ -135,6 +135,8 @@ private data class Pending(
     val note: String = "",
     /** Going on a shopping list, but the household already has some: "Maple bacon: 2 in Freezer". */
     val onHand: List<String> = emptyList(),
+    /** How many come in one package: each scan of a carton of 18 eggs counts 18. */
+    val packSize: Int = 1,
 )
 
 /** A question the scan flow is waiting on: a name for an unknown barcode, or a price. */
@@ -241,6 +243,7 @@ fun ScanScreen(store: LarderStore, data: LarderData, list: ShoppingList, onBack:
                 id = nextId, code = code, name = item?.name ?: name ?: "Barcode $code",
                 icon = item?.icon?.ifBlank { null } ?: known.firstOrNull()?.icon.orEmpty(),
                 aisleId = item?.categoryId, priceCents = null, matchId = item?.id, takeOut = true,
+                packSize = known.firstOrNull()?.packSize?.takeIf { it > 1 } ?: 1,
             ),
         )
         status = if (item != null) "Taking out ${item.name}. Scan the next one, or tap the button below."
@@ -346,6 +349,7 @@ fun ScanScreen(store: LarderStore, data: LarderData, list: ShoppingList, onBack:
                 otherLanguage = otherLanguage, suggestion = found?.suggestion, languageName = found?.nameLanguage,
                 note = plu?.note.orEmpty(),
                 onHand = onHand.map { it.describe },
+                packSize = known?.packSize?.takeIf { it > 0 } ?: found?.packSize ?: 1,
             ),
         )
         status = if (onHand.isNotEmpty()) "You already have ${onHand.joinToString("; ") { it.describe }}. Tap ✕ on it if you'd rather not buy more."
@@ -412,14 +416,19 @@ fun ScanScreen(store: LarderStore, data: LarderData, list: ShoppingList, onBack:
     fun addAll() {
         for (p in pending.reversed()) {
             when {
+                // Each scan out is one used (one egg from the carton), like the main screen's Use scanner.
                 p.takeOut -> p.matchId?.let { id -> repeat(p.count) { store.takeOne(id) } }
-                list.isInventory -> repeat(p.count) { store.stockAdd(list.id, p.name, p.code, p.icon, p.aisleId, note = p.note) }
+                list.isInventory -> store.stockAdd(
+                    list.id, p.name, p.code, p.icon, p.aisleId, note = p.note,
+                    amount = p.count * p.packSize, packSize = p.packSize,
+                )
                 p.matchId != null && !p.separate && store.data.value.items.any { it.id == p.matchId } ->
-                    store.scanTick(list.id, p.matchId, p.code, p.priceCents)
+                    store.scanTick(list.id, p.matchId, p.code, p.priceCents, packSize = p.packSize)
                 else -> store.scanAdd(
                     list.id, p.name, p.code, p.icon, p.aisleId, p.priceCents,
                     quantity = if (p.count > 1) p.count.toString() else "",
                     note = p.note,
+                    packSize = p.packSize,
                 )
             }
         }
@@ -562,7 +571,7 @@ fun ScanScreen(store: LarderStore, data: LarderData, list: ShoppingList, onBack:
             aisles = aisles,
             showPrice = list.trackPrices && !list.isInventory,
             onDismiss = { editing = null },
-            onSave = { name, price, aisleId ->
+            onSave = { name, price, aisleId, pack ->
                 editing = null
                 val i = pending.indexOfFirst { it.id == p.id }
                 if (i >= 0) {
@@ -573,6 +582,7 @@ fun ScanScreen(store: LarderStore, data: LarderData, list: ShoppingList, onBack:
                         otherLanguage = p.otherLanguage && !renamed,
                         priceCents = price,
                         aisleId = aisleId,
+                        packSize = pack,
                         // A new name may look like a different list item, or none.
                         matchId = if (renamed && !list.isInventory) matchFor(name, exceptId = p.id) else p.matchId,
                         separate = if (renamed) false else p.separate,
@@ -612,7 +622,7 @@ fun ScanScreen(store: LarderStore, data: LarderData, list: ShoppingList, onBack:
 
 /** The camera preview that reads grocery barcodes (UPC and EAN) continuously. */
 @Composable
-private fun CameraScanner(onCode: (String) -> Unit) {
+internal fun CameraScanner(onCode: (String) -> Unit) {
     val context = LocalContext.current
     // The activity owns the lifecycle: the camera pauses when the app goes to the background.
     val lifecycleOwner = remember(context) { context.findLifecycleOwner() }
@@ -653,7 +663,7 @@ private fun CameraScanner(onCode: (String) -> Unit) {
 }
 
 /** The activity behind a Compose context, unwrapping any ContextWrappers. */
-private fun Context.findActivity(): android.app.Activity? {
+internal fun Context.findActivity(): android.app.Activity? {
     var current: Context? = this
     while (current != null) {
         if (current is android.app.Activity) return current
@@ -701,6 +711,7 @@ private fun PendingRow(
             val what = when {
                 p.takeOut && match != null -> "− Will take out ${p.count} · ${Inventory.count(match) ?: 1} on hand"
                 p.takeOut -> "Not in $inventoryName, so it'll be skipped"
+                inventory && p.packSize > 1 -> "＋ Will add ${p.count * p.packSize} to $inventoryName (pack of ${p.packSize})"
                 inventory -> "＋ Will add to $inventoryName"
                 match != null && !p.separate -> "✓ Will tick “${match.name}”"
                 else -> "＋ Will add, already bought"
@@ -748,9 +759,10 @@ private fun EditPendingDialog(
     aisles: List<Category>,
     showPrice: Boolean,
     onDismiss: () -> Unit,
-    onSave: (String, Long?, String?) -> Unit,
+    onSave: (String, Long?, String?, Int) -> Unit,
 ) {
     var name by remember(p.id) { mutableStateOf(p.name) }
+    var packText by remember(p.id) { mutableStateOf(p.packSize.toString()) }
     var aisleId by remember(p.id) { mutableStateOf(p.aisleId) }
     var aisleMenuOpen by remember(p.id) { mutableStateOf(false) }
     var priceText by remember(p.id) { mutableStateOf(p.priceCents?.let { formatPrice(it).removePrefix("$") }.orEmpty()) }
@@ -807,6 +819,15 @@ private fun EditPendingDialog(
                         }
                     }
                 }
+                OutlinedTextField(
+                    value = packText,
+                    onValueChange = { v -> packText = v.filter { it.isDigit() }.take(3) },
+                    label = { Text("How many in a package") },
+                    supportingText = { Text("A carton of 18 eggs: 18. Each scan then counts them all.") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.fillMaxWidth(),
+                )
                 Text("Barcode ${p.code}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
@@ -816,7 +837,7 @@ private fun EditPendingDialog(
                 onClick = {
                     val cents = if (showPrice && priceText.isNotBlank()) parsePrice(priceText) else null
                     if (showPrice && priceText.isNotBlank() && cents == null) priceError = true
-                    else onSave(name.trim(), if (showPrice) cents else p.priceCents, aisleId)
+                    else onSave(name.trim(), if (showPrice) cents else p.priceCents, aisleId, packText.toIntOrNull()?.coerceIn(1, 999) ?: 1)
                 },
             ) { Text("Save") }
         },
@@ -895,7 +916,7 @@ private fun PriceDialog(ask: Ask.Price) {
 
 /** A box to type a produce code (the number on a fruit or vegetable sticker) or a barcode's digits. */
 @Composable
-private fun CodeEntry(onCode: (String) -> Unit, onFocused: (Boolean) -> Unit) {
+internal fun CodeEntry(onCode: (String) -> Unit, onFocused: (Boolean) -> Unit) {
     var text by remember { mutableStateOf("") }
     val submit = {
         val code = text.filter { it.isDigit() }

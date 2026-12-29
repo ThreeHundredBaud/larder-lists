@@ -79,6 +79,7 @@ object Mapping {
             .put("category", p.categoryId ?: "")
             .put("last_price_cents", p.lastPriceCents ?: JSONObject.NULL)
             .put("last_price_at", p.lastPriceAt?.let { formatDate(it) } ?: "")
+            .put("pack_size", p.packSize)
         val create = JSONObject(update.toString())
             .put("id", p.id)
             .put("owner", p.ownerId ?: userId)
@@ -159,6 +160,7 @@ object Mapping {
         categoryId = o.optString("category").ifBlank { null },
         lastPriceCents = o.optLong("last_price_cents", 0L).takeIf { it > 0 },
         lastPriceAt = parseDate(o.optString("last_price_at")).takeIf { it > 0 },
+        packSize = o.optInt("pack_size", 0),
     )
 
     fun recipeFrom(o: JSONObject): Recipe {

@@ -6,6 +6,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
 import ca.phantomnomad.larderlists.domain.NameLanguage
+import ca.phantomnomad.larderlists.domain.PackSize
 import java.util.concurrent.TimeUnit
 
 /** What Open Food Facts knows about a barcode. */
@@ -20,6 +21,8 @@ data class FoundProduct(
     val suggestion: String? = null,
     /** The language the name is in, by name ("French", "Spanish"), when it isn't yours and it's known. */
     val nameLanguage: String? = null,
+    /** How many in a package, from its quantity ("18 eggs") or name; null when it doesn't say. */
+    val packSize: Int? = null,
 )
 
 /** The answer to a barcode lookup. */
@@ -56,7 +59,7 @@ object OpenFoodFacts {
         val lang = language.lowercase().filter { it in 'a'..'z' }.take(3).ifEmpty { "en" }
         val fields = listOf(
             "lang", "product_name", "product_name_$lang", "generic_name_$lang", "abbreviated_product_name_$lang",
-            "product_name_en", "product_name_fr", "brands", "categories_tags",
+            "product_name_en", "product_name_fr", "brands", "categories_tags", "quantity",
         ).distinct().joinToString(",")
         val request = Request.Builder()
             .url("https://world.openfoodfacts.org/api/v2/product/$code.json?fields=$fields")
@@ -97,6 +100,7 @@ object OpenFoodFacts {
                         name = name,
                         brand = product.optString("brands").substringBefore(',').trim(),
                         categories = categories,
+                        packSize = PackSize.read(product.optString("quantity"), name),
                         inYourLanguage = inYourLanguage,
                         suggestion = if (inYourLanguage || lang != "en") null else englishCategory(categories),
                         nameLanguage = if (inYourLanguage) null else when (field) {

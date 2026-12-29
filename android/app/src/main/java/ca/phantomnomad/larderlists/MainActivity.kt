@@ -296,6 +296,7 @@ fun LarderApp(
             onRecipes = { showRecipes = true },
             defaultHouseholdId = defaultHousehold,
             onMealIdeas = if (canSuggest && session != null) ({ showMealIdeas = true }) else null,
+            quickScan = { ca.phantomnomad.larderlists.ui.QuickScanBar(store = store, data = data, defaultHouseholdId = defaultHousehold) },
         )
     }
     val recipesScreen: @Composable (String?) -> Unit = { selected ->
