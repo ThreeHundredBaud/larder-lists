@@ -71,8 +71,8 @@ fun ListsScreen(
     defaultHouseholdId: String? = null,
     /** "Meal ideas" from what's on hand, when the server can do it. */
     onMealIdeas: (() -> Unit)? = null,
-    /** Scan to use up (or add) something in any on-hand list. */
-    onScan: () -> Unit = {},
+    /** The one-line box to use up (or add) something in any on-hand list by its barcode. */
+    quickScan: (@Composable () -> Unit)? = null,
 ) {
     val context = LocalContext.current
     var showNewList by remember { mutableStateOf(false) }
@@ -148,13 +148,13 @@ fun ListsScreen(
                 if (inventories.isNotEmpty()) {
                     item(key = "header-inventory") {
                         HomeHeader("On hand") {
-                            TextButton(onClick = onScan) { Text("📷 Scan") }
                             if (onMealIdeas != null) TextButton(onClick = onMealIdeas) { Text("🍳 Meal ideas") }
                             TextButton(onClick = {
                                 sendText(context, "What's on hand", ListText.ofAll("What's on hand", inventories, data))
                             }) { Text("Send all") }
                         }
                     }
+                    if (quickScan != null) item(key = "quick-scan") { quickScan() }
                 }
                 items(inventories, key = { it.id }) { list ->
                     ListCard(list, data, selected = list.id == selectedListId, onClick = { onOpen(list.id) })

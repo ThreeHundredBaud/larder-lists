@@ -1,76 +1,50 @@
 package ca.phantomnomad.larderlists.ui
 
-import android.Manifest
 import android.content.Context
-import android.content.pm.PackageManager
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
-import androidx.compose.foundation.focusable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.input.key.utf16CodePoint
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
-import ca.phantomnomad.larderlists.R
 import ca.phantomnomad.larderlists.data.AppSettings
 import ca.phantomnomad.larderlists.data.Item
 import ca.phantomnomad.larderlists.data.LarderData
 import ca.phantomnomad.larderlists.data.LarderStore
-import ca.phantomnomad.larderlists.data.ShoppingList
 import ca.phantomnomad.larderlists.domain.Emoji
 import ca.phantomnomad.larderlists.domain.Inventory
 import ca.phantomnomad.larderlists.domain.OnHand
@@ -80,57 +54,40 @@ import ca.phantomnomad.larderlists.domain.ScanAlerts
 import ca.phantomnomad.larderlists.domain.nameKey
 import ca.phantomnomad.larderlists.sync.Lookup
 import ca.phantomnomad.larderlists.sync.OpenFoodFacts
-import com.google.zxing.client.android.BeepManager
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 
-/** One thing the scanner did, with a way to take it back. */
+/** What the last scan did, with a way to take it back. */
 private data class Done(val id: Long, val text: String, val undo: (() -> Unit)?, val failed: Boolean = false)
 
 /**
- * The main screen's scanner, for every on-hand list at once. Use (the default): finds what was
- * scanned in whichever inventory has it and takes one out. Add: puts it into the inventory it's
- * already in, or where it went last time, or a guess (or the one you pick).
+ * One small line on the Lists screen for every on-hand list at once: type a barcode or produce code,
+ * or scan with a Bluetooth scanner. Use (the default) takes one out of whichever inventory has it;
+ * Add puts it where it already is, where it went last time, or a guess. Tap the toggle to switch.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun QuickScanScreen(store: LarderStore, data: LarderData, defaultHouseholdId: String?, onBack: () -> Unit) {
+fun QuickScanBar(store: LarderStore, data: LarderData, defaultHouseholdId: String?, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val latest = rememberUpdatedState(data)
-    var hasCamera by remember {
-        mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
-    }
-    val askCamera = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { hasCamera = it }
-    LaunchedEffect(Unit) { if (!hasCamera) askCamera.launch(Manifest.permission.CAMERA) }
-    val beeper = remember(context) {
-        context.findActivity()?.let { BeepManager(it).apply { isBeepEnabled = true; isVibrateEnabled = false } }
-    }
     val alerts = remember(context) { ScanAlerts(context) }
     DisposableEffect(alerts) {
         alerts.warmUp()
         onDispose { alerts.release() }
     }
-
-    var adding by remember { mutableStateOf(false) }
-    // Add: null means "work out where", else that inventory's id.
-    var target by remember { mutableStateOf<String?>(null) }
+    var adding by rememberSaveable { mutableStateOf(false) }
+    var text by remember { mutableStateOf("") }
     var askName by remember { mutableStateOf<Pair<String, CompletableDeferred<String?>>?>(null) }
-    var typing by remember { mutableStateOf(false) }
-    val history = remember { mutableStateListOf<Done>() }
+    var last by remember { mutableStateOf<Done?>(null) }
     var nextId by remember { mutableStateOf(0L) }
-    val recent = remember { mutableStateMapOf<String, Long>() }
-    val scope = rememberCoroutineScope()
     val queue = remember { Channel<Pair<String, Boolean>>(Channel.UNLIMITED) }
 
     val addTo = data.lists.filter { it.isInventory && (defaultHouseholdId == null || it.householdId == defaultHouseholdId) }
         .ifEmpty { data.lists.filter { it.isInventory } }
         .sortedBy { it.createdAt }
-
     fun report(text: String, undo: (() -> Unit)? = null, failed: Boolean = false) {
         nextId += 1
-        history.add(0, Done(nextId, text, undo, failed))
-        if (history.size > 30) history.removeAt(history.lastIndex)
+        last = Done(nextId, text, undo, failed)
     }
 
     /** What this barcode is called: what a household named it, the produce list, then Open Food Facts. */
@@ -212,8 +169,7 @@ fun QuickScanScreen(store: LarderStore, data: LarderData, defaultHouseholdId: St
         val there = d.items.find { it.parentId == null && it.listId in ids && nameKey(it.name) == nameKey(name) }
         val aisleName = known?.categoryId?.let { id -> d.categories.find { it.id == id }?.name }
         val prefs = context.getSharedPreferences("put_away", Context.MODE_PRIVATE)
-        val listId = target
-            ?: there?.listId
+        val listId = there?.listId
             ?: PutAway.guess(
                 name, aisleName, addTo,
                 alreadyIn = d.items.filter { it.parentId == null && it.listId in ids && OnHand.sameThing(name, it.name) }.map { it.listId },
@@ -240,125 +196,91 @@ fun QuickScanScreen(store: LarderStore, data: LarderData, defaultHouseholdId: St
                 .onFailure { report("Something went wrong with $code", failed = true) }
         }
     }
-
-    fun scanned(code: String) {
-        beeper?.playBeepSoundAndVibrate()
-        queue.trySend(code to adding)
+    // The result line goes away after a while.
+    LaunchedEffect(last?.id) {
+        if (last != null) {
+            delay(10_000)
+            last = null
+        }
     }
 
-    // A Bluetooth scanner types the digits and Enter.
-    val keys = remember { StringBuilder() }
-    val focus = remember { FocusRequester() }
-    val boxOpen = askName != null || typing
-    LaunchedEffect(boxOpen) { if (!boxOpen) runCatching { focus.requestFocus() } }
+    fun submit() {
+        val code = text.filter { it.isDigit() }
+        if (code.length in 4..14) {
+            queue.trySend(code to adding)
+            text = ""
+        }
+    }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Scan") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = "Back") }
-                },
-            )
-        },
-    ) { padding ->
-        Column(
-            Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .focusRequester(focus)
-                .onPreviewKeyEvent { event ->
-                    if (boxOpen || event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                    when (event.key) {
-                        Key.Enter, Key.NumPadEnter, Key.Tab -> {
-                            val code = keys.toString()
-                            keys.setLength(0)
-                            if (code.length in 4..14) scanned(code)
-                            true
-                        }
-                        else -> {
-                            val c = event.utf16CodePoint.toChar()
-                            if (c.isDigit()) { keys.append(c); true } else { keys.setLength(0); false }
-                        }
-                    }
-                }
-                .focusable(),
+    Column(modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 4.dp)) {
+        Surface(
+            shape = RoundedCornerShape(20.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            modifier = Modifier.fillMaxWidth().height(40.dp),
         ) {
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-                SegmentedButton(selected = !adding, onClick = { adding = false }, shape = SegmentedButtonDefaults.itemShape(0, 2)) {
-                    Text("− Use one")
-                }
-                SegmentedButton(selected = adding, onClick = { adding = true }, shape = SegmentedButtonDefaults.itemShape(1, 2)) {
-                    Text("＋ Add")
-                }
-            }
-            if (adding && addTo.isNotEmpty()) {
-                Row(
-                    Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Surface(
+                    onClick = { adding = !adding },
+                    shape = RoundedCornerShape(20.dp),
+                    color = if (adding) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.secondaryContainer,
+                    modifier = Modifier.padding(4.dp).height(32.dp),
                 ) {
-                    FilterChip(selected = target == null, onClick = { target = null }, label = { Text("✨ Where it goes") })
-                    for (inv in addTo) {
-                        FilterChip(
-                            selected = target == inv.id,
-                            onClick = { target = inv.id },
-                            label = { Text("${PutAway.emojiFor(inv.name)} ${inv.name}") },
-                        )
+                    Box(Modifier.padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+                        Text(if (adding) "＋ Add" else "− Use", style = MaterialTheme.typography.labelLarge)
                     }
                 }
-            }
-            Box(
-                Modifier.fillMaxWidth().height(220.dp).padding(top = 8.dp).background(Color.Black),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (hasCamera) {
-                    CameraScanner(onCode = { code ->
-                        val now = System.currentTimeMillis()
-                        // The camera sees a barcode many times a second: once per few seconds.
-                        if (askName == null && now - (recent[code] ?: 0L) > 3000L) {
-                            recent[code] = now
-                            scanned(code)
-                        }
-                    })
-                } else {
-                    Button(onClick = { askCamera.launch(Manifest.permission.CAMERA) }) { Text("Allow camera") }
-                }
-            }
-            CodeEntry(onCode = { scanned(it) }, onFocused = { typing = it })
-            Text(
-                if (adding) "Scan what you're putting away. It goes where it already is, or where it went last time."
-                else "Scan what you're using. One comes off whichever on-hand list has it.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-            )
-            LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(bottom = 16.dp)) {
-                items(history, key = { it.id }) { done ->
-                    Row(
-                        Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 2.dp, bottom = 2.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
+                Box(Modifier.weight(1f).padding(start = 6.dp, end = 8.dp), contentAlignment = Alignment.CenterStart) {
+                    if (text.isEmpty()) {
                         Text(
-                            (if (done.failed) "⚠️ " else "✓ ") + done.text,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = if (done.failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.weight(1f),
+                            if (adding) "Barcode or produce code to add" else "Barcode or produce code used",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
                         )
-                        done.undo?.let { undo ->
-                            TextButton(onClick = {
-                                undo()
-                                val i = history.indexOfFirst { it.id == done.id }
-                                if (i >= 0) history[i] = done.copy(text = "Undone: ${done.text}", undo = null)
-                            }) { Text("Undo") }
-                        }
                     }
+                    BasicTextField(
+                        value = text,
+                        onValueChange = { v -> text = v.filter { it.isDigit() }.take(14) },
+                        singleLine = true,
+                        textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
+                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(onDone = { submit() }),
+                        // A Bluetooth scanner ends each code with Enter.
+                        modifier = Modifier.fillMaxWidth().onPreviewKeyEvent { e ->
+                            if ((e.key == Key.Enter || e.key == Key.NumPadEnter) && e.type == KeyEventType.KeyDown) {
+                                submit()
+                                true
+                            } else false
+                        },
+                    )
+                }
+                if (text.length >= 4) {
+                    TextButton(onClick = { submit() }) { Text("Go") }
+                }
+            }
+        }
+        last?.let { done ->
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 8.dp)) {
+                Text(
+                    (if (done.failed) "⚠️ " else "✓ ") + done.text,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (done.failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
+                    maxLines = 2,
+                )
+                done.undo?.let { undo ->
+                    TextButton(onClick = {
+                        undo()
+                        last = done.copy(text = "Undone: ${done.text}", undo = null)
+                    }) { Text("Undo") }
                 }
             }
         }
     }
 
     askName?.let { (code, answer) ->
-        var text by remember(code) { mutableStateOf("") }
+        var name by remember(code) { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { answer.complete(null) },
             title = { Text("What is it?") },
@@ -366,8 +288,8 @@ fun QuickScanScreen(store: LarderStore, data: LarderData, defaultHouseholdId: St
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Barcode $code isn't known yet. Name it once and your household's phones will know it next time.")
                     OutlinedTextField(
-                        value = text,
-                        onValueChange = { text = it },
+                        value = name,
+                        onValueChange = { name = it },
                         label = { Text("Name") },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
@@ -375,7 +297,7 @@ fun QuickScanScreen(store: LarderStore, data: LarderData, defaultHouseholdId: St
                     )
                 }
             },
-            confirmButton = { TextButton(enabled = text.isNotBlank(), onClick = { answer.complete(text) }) { Text("Add") } },
+            confirmButton = { TextButton(enabled = name.isNotBlank(), onClick = { answer.complete(name) }) { Text("Add") } },
             dismissButton = { TextButton(onClick = { answer.complete(null) }) { Text("Skip") } },
         )
     }
